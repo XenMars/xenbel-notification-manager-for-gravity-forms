@@ -1,0 +1,14 @@
+.xnm section,.xnm fieldset {padding:16px;margin:16px 0;background:white;border:1px solid #c3c4c7}
+.xnm section>a,.xnm label {display:inline-block;margin:6px 14px 6px 0}
+.xnm section>a {font-size:15px}
+.xnm form,.xnm nav {margin-bottom:14px}
+.xnm .xnm-scroll {overflow:auto}
+.xnm table {min-width:1260px}
+.xnm td,.xnm section {overflow-wrap:anywhere}
+.xnm td:first-child {min-width:145px}
+.xnm details[open] {width:245px}
+.xnm summary {cursor:pointer;color:#135e96;text-decoration:underline}
+.xnm pre {white-space:pre-wrap}
+.xnm del {color:#8a2424}
+.xnm ins {color:#146630}
+.xnm :focus-visible {outline:2px solid #135e96;outline-offset:2px}

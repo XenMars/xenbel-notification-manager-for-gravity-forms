@@ -97,7 +97,7 @@ function plan( $p ) {
 				break;
 			case 'edit':
 				$k = $p['field'];
-				ensure( isset( $before[ $k ] ) && simple( $k, $before[ $k ] ) && simple( $k, $p['value'] ) && ( $k !== 'to' || ! $link ) );
+				ensure( isset( $before[ $k ] ) && simple( $k, $before[ $k ] ) && simple( $k, $p['value'] ) && ( 'to' !== $k || ! $link ) );
 				$after[ $k ] = $p['value'];
 				break;
 			case 'replace':
@@ -247,7 +247,7 @@ function apply_plan( $p, $plan ) {
 	list($ok, $results) = commit_rows( $rows );
 	if ( $managed && $ok ) {
 		if ( 'person' === $p['op'] ) {
-			$d['people'][ $p['person'] ?: wp_generate_uuid4() ] = $plan['changes'];
+			$d['people'][ $p['person'] ? $p['person'] : wp_generate_uuid4() ] = $plan['changes'];
 		}
 		ensure( directory() === $prior );
 		update_option( 'xnm_directory', $d, false );

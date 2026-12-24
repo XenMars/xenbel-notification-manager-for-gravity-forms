@@ -63,7 +63,7 @@ function simple( $key, $value ) {
 	}
 	return ! preg_match( '/[\r\n]/', $value );
 }
-function substitute( $value, $old, $new, $domain, $body ) {
+function substitute( $value, $old, $replacement, $domain, $body ) {
 	$parts = preg_split( '/(\{[^{}]*\}|\[[^\]]*\]|<[^>]*>)/s', $value, -1, PREG_SPLIT_DELIM_CAPTURE );
 	foreach ( $parts as $i => $part ) {
 		if ( $i % 2 ) {
@@ -71,15 +71,15 @@ function substitute( $value, $old, $new, $domain, $body ) {
 		}
 		$parts[ $i ] = preg_replace_callback(
 			'/[a-z0-9.!#$%&\'*+\/=?^_\x60{|}~-]+@[a-z0-9.-]*[a-z0-9-]/i',
-			function ( $m ) use ( $old, $new, $domain ) {
+			function ( $m ) use ( $old, $replacement, $domain ) {
 				if ( ! email( $m[0] ) ) {
 					return $m[0];
 				}
 				list($local, $host) = explode( '@', $m[0] );
 				if ( $domain ) {
-					return 0 === strcasecmp( $old, $host ) ? $local . '@' . $new : $m[0];
+					return 0 === strcasecmp( $old, $host ) ? $local . '@' . $replacement : $m[0];
 				}
-				return $old === $m[0] ? $new : $m[0];
+				return $old === $m[0] ? $replacement : $m[0];
 			},
 			$part
 		);
@@ -144,7 +144,7 @@ function audit( $f, $d ) {
 				if ( preg_match( '/@(dev|stage|staging|test)\.|\.(test|invalid|local)$/', $a ) ) {
 					$out[] = array( $id, 'warning', $k . ' — ' . __( 'Possible staging destination.', 'xenbel-notification-manager-for-gravity-forms' ) );
 				}
-				if ( 'from' === $k && explode( '@', $a )[1] !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+				if ( 'from' === $k && wp_parse_url( home_url(), PHP_URL_HOST ) !== explode( '@', $a )[1] ) {
 					$out[] = array( $id, 'info', __( 'External sender domain. Check authentication.', 'xenbel-notification-manager-for-gravity-forms' ) );
 				}
 				if ( in_array( $k, array( 'to', 'cc', 'bcc' ), true ) ) {
