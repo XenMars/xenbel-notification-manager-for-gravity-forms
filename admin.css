@@ -174,7 +174,28 @@ body:has(.wrap.xnm) { background: #f6f9fc; }
 	box-shadow: none;
 }
 .xnm .xnm-tools { align-items: center; margin-block: 18px; }
-.xnm .xnm-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); }
+.xnm .xnm-health-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-block-end: 16px;
+}
+.xnm .xnm-health-actions a { text-decoration: none; }
+.xnm .xnm-body { container-type: inline-size; }
+.xnm .xnm-filters {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.xnm .xnm-filters .xnm-search { grid-column: span 2; }
+.xnm .xnm-filters .gform-button { width: 100%; min-height: 44px; }
+@container (max-width: 680px) {
+	.xnm .xnm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.xnm .xnm-filters .xnm-search { grid-column: auto; }
+	.xnm .xnm-filters .gform-button { grid-column: 1 / -1; }
+}
+@container (max-width: 360px) {
+	.xnm .xnm-filters { grid-template-columns: minmax(0, 1fr); }
+}
 .xnm .xnm-body :is(.xnm-person, .xnm-settings, .xnm-replace) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -189,13 +210,13 @@ body:has(.wrap.xnm) { background: #f6f9fc; }
 }
 .xnm .xnm-body :is(.xnm-person, .xnm-settings, .xnm-replace) > .gform-button { justify-self: start; }
 .xnm .xnm-body :is(.xnm-person, .xnm-settings, .xnm-replace) > .xnm-option { margin-inline-start: 30%; }
-.xnm .xnm-body :is(.xnm-person, .xnm-settings, .xnm-replace) > .gform-button { margin-inline-start: 30%; }
+.xnm .xnm-body .xnm-settings > .gform-button { margin-inline-start: 30%; }
 .xnm .xnm-preview form > .gform-button { margin-inline-start: 0; }
 .xnm .xnm-replace fieldset { border-top: 1px solid #ecedf8; padding-top: 12px; }
 .xnm #xnm-bulk { margin-inline-start: auto; }
 .xnm .xnm-person, .xnm .xnm-undo { margin-bottom: 16px; }
 .xnm .xnm-usage { align-items: center; margin-top: 12px; border-top: 1px solid #ecedf8; padding-top: 12px; }
-.xnm .xnm-usage form { margin-inline-start: auto; }
+.xnm .xnm-usage form { flex-basis: 100%; }
 .xnm fieldset { padding: 14px 0 0; min-width: 0; border: none; flex: 1 1 100%; }
 .xnm legend { padding: 0; }
 .xnm .xnm-option { display: inline-block; padding: 4px 16px 4px 0; }
@@ -257,7 +278,7 @@ body:has(.wrap.xnm) { background: #f6f9fc; }
 	.xnm .xnm-body :is(.xnm-person, .xnm-settings, .xnm-replace) > :is(.gform-button, .xnm-option) { margin-inline-start: 0; }
 	.xnm .xnm-body .xnm-settings > label { align-self: auto; }
 	.xnm .xnm-metric { flex-basis: 50%; padding-inline: 8px; border: 0; }
-	.xnm #xnm-bulk, .xnm .xnm-usage form { margin-inline-start: 0; }
+	.xnm #xnm-bulk { margin-inline-start: 0; }
 	.xnm .gform-button, .xnm form { max-width: 100%; }
 	.xnm form > label:not(.xnm-option) { flex-basis: 100%; }
 	.xnm .xnm-settings > label:not(.xnm-option) { flex-basis: auto; }

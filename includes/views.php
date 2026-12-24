@@ -14,7 +14,7 @@ function notifications( $forms, $d, $names, $batch ) {
 	hidden( 'tab', 'notifications' );
 	hidden( 'batch', $batch );
 	hidden( 'person', query_value( 'person' ) );
-	echo '<label>' . esc_html( __( 'Search', 'xenbel-notification-manager-for-gravity-forms' ) ) . ' <input type="search" name="q" value="' . esc_attr( query_value( 'q' ) ) . '"></label> ';
+	echo '<label class="xnm-search">' . esc_html( __( 'Search', 'xenbel-notification-manager-for-gravity-forms' ) ) . ' <input type="search" name="q" value="' . esc_attr( query_value( 'q' ) ) . '"></label> ';
 	choose( __( 'Form', 'xenbel-notification-manager-for-gravity-forms' ), 'fid', array( '' => __( 'All', 'xenbel-notification-manager-for-gravity-forms' ) ) + $names, query_value( 'fid' ) );
 	choose(
 		__( 'Form status', 'xenbel-notification-manager-for-gravity-forms' ),
@@ -321,11 +321,15 @@ function screen() {
 			$disabled = 0;
 			$health   = 'health' === $tab;
 			echo '<p>' . esc_html( __( 'Includes inactive forms, excludes trash. Notification state is independent of form status. Checks cannot verify mailbox existence or delivery.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p>';
-			if ( ! $forms ) {
-				link( admin_url( 'admin.php?page=gf_new_form' ), __( 'Create your first form', 'xenbel-notification-manager-for-gravity-forms' ) );
-			}
-			if ( $health ) {
-				link( url( 'health', array( 'batch' => $batch ) ), __( 'Run again', 'xenbel-notification-manager-for-gravity-forms' ) );
+			if ( ! $forms || $health ) {
+				echo '<div class="xnm-health-actions">';
+				if ( ! $forms ) {
+					echo '<a class="gform-button gform-button--primary" href="' . esc_url( admin_url( 'admin.php?page=gf_new_form' ) ) . '">' . esc_html__( 'Create your first form', 'xenbel-notification-manager-for-gravity-forms' ) . '</a>';
+				}
+				if ( $health ) {
+					echo '<a class="gform-button gform-button--secondary" href="' . esc_url( url( 'health', array( 'batch' => $batch ) ) ) . '">' . esc_html__( 'Run again', 'xenbel-notification-manager-for-gravity-forms' ) . '</a>';
+				}
+				echo '</div>';
 			}
 			foreach ( $forms as $f ) {
 				foreach ( $f['notifications'] ?? array() as $n ) {
