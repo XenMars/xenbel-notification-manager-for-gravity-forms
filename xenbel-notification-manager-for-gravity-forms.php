@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Xenbel Notification Manager for Gravity Forms
+ * Plugin Name: Notification Manager for Gravity Forms
  * Description: Review notifications, manage shared recipients and preview address changes.
  * Version: 1.0.0
  * Requires at least: 7.2
@@ -45,7 +45,7 @@ add_action(
 				'admin_notices',
 				function () {
 					if ( 'plugins' === get_current_screen()->id ) {
-						echo '<div class="notice notice-warning"><p>' . esc_html( __( 'Xenbel Notification Manager requires active Gravity Forms 3.1.0.3 or later.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p></div>';
+						echo '<div class="notice notice-warning"><p>' . esc_html( __( 'Notification Manager for Gravity Forms requires Gravity Forms 3.1.0.3 or later to be installed and active.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p></div>';
 					}
 				}
 			);

@@ -4,7 +4,7 @@ Reviewed on 2026-12-24 against the [Community Developer Guidelines](https://www.
 
 | Area | Evidence and disposition |
 | --- | --- |
-| Product name | The main header and both readmes use Xenbel Notification Manager for Gravity Forms. The independent name comes first and the dependency follows “for”. |
+| Product name | The main header and both readmes use Notification Manager for Gravity Forms. The independent name comes first and the dependency follows “for”. |
 | Brand and claims | The installed host renders its unchanged settings header. No brand asset is bundled, combined with another logo or presented as the add-on’s own mark. The panel footer identifies independent development. The documentation identifies independent maintenance, the paid dependency and the limits of mail checks. Review any future listing images separately. |
 | Existing first-party integrations | The add-on manages local notification settings. It does not duplicate an integration with an external service. The directory retains discretion over redundancy, maintenance and security. |
 | Additional requirements | Declare WordPress 7.2+, PHP 8.4+ and Gravity Forms 3.1.0.3+ on the form. These are the tested minimums, stricter than the general Gravity Forms recommendations. |

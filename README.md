@@ -1,4 +1,4 @@
-# Xenbel Notification Manager for Gravity Forms
+# Notification Manager for Gravity Forms
 
 Independent WordPress add-on. **Gravity Forms is a separate commercial dependency.** This add-on is free, requires no account and is unaffiliated with the makers of Gravity Forms.
 

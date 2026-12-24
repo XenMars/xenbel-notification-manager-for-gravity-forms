@@ -393,5 +393,5 @@ function screen() {
 				}
 			}
 	}
-	echo '</div></div><p class="xnm-attribution">' . esc_html__( 'Xenbel Notification Manager is an independent add-on for Gravity Forms.', 'xenbel-notification-manager-for-gravity-forms' ) . '</p></div></div></div>';
+	echo '</div></div><p class="xnm-attribution">' . esc_html__( 'Notification Manager for Gravity Forms is an independent add-on.', 'xenbel-notification-manager-for-gravity-forms' ) . '</p></div></div></div>';
 }
