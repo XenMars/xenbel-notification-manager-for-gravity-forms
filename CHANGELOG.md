@@ -8,6 +8,7 @@ This project follows Keep a Changelog and Semantic Versioning.
 
 ### Added
 
+- Alert administrators to compatibility issues and active notification configuration errors.
 - Review notifications, export filtered CSV and preview isolated test mail.
 - Manage linked recipients and audit destinations across forms.
 - Preview exact address and domain edits with selective application and conflict-aware undo.

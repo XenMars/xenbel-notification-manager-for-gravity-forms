@@ -2,7 +2,13 @@
 
 Work on a staging copy with synthetic forms, an independent backup and a local mail capture service. Avoid concurrent edits during writes. Only site administrators with Gravity Forms editing or full access should use this screen.
 
+## Switching preview builds
+
+The plugin folder changed from `xenbel-notification-manager-for-gravity-forms` to `notification-manager-for-gravity-forms`. WordPress treats these as separate plugins. Back up the database, finish any Undo and turn off uninstall cleanup in the old build. Deactivate and remove that build before installing the new ZIP. The directory, links and settings share the original option keys. Deactivation clears the temporary undo snapshot. If both builds are active, the new one pauses. Leave cleanup disabled until the old files are gone.
+
 ## Dashboard
+
+Check Plugins for missing dependencies or incompatible versions. The manager dashboard highlights errors in active notifications for the current batch. Follow Review errors to open the filtered Health Check. No background scan, delivery monitoring or alert email runs.
 
 Open Forms → Notification Manager. If empty, create a form first. Click Forms for the list, a notification state for matching rows, or a severity for findings. Each group covers up to 50 accessible non-trashed forms, including inactive ones. A notification can remain enabled on an inactive form. Switch groups to continue. Recipient totals are site-wide.
 

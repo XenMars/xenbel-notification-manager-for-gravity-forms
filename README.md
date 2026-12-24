@@ -6,7 +6,9 @@ Suppose several departments use the same support inbox. Link the relevant static
 
 ## Install
 
-Candidate 1.0.0 is under review by its maintainer. The tested baseline is WordPress 7.2, PHP 8.4.27 and Gravity Forms 3.1.0.3. Use a disposable site first. Older combinations are outside this test matrix.
+Candidate 1.0.0 is under review by its maintainer. Requires WordPress 6.5.15+, PHP 8.1+ and Gravity Forms 3.0.2.6+. Use maintained versions and test on a disposable site first. See the [tested combinations](docs/development.md).
+
+**Moving from the Xenbel preview?** Follow the [migration steps](docs/user-guide.md#switching-preview-builds) before removing the old plugin.
 
 1. Install and activate your authorized copy of Gravity Forms.
 2. Once published, download the named plugin ZIP and checksum from [Releases](https://github.com/XenMars/xenbel-notification-manager-for-gravity-forms/releases). During development run `python3 scripts/package.py` and use the file in dist. GitHub source archives include development files.

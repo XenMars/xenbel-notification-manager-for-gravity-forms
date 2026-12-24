@@ -4,13 +4,23 @@
 
 | Component | Local | Public CI |
 | --- | --- | --- |
-| WordPress | 7.2 with SQLite Database Integration 3.2.1 | 7.2 with MySQL |
-| PHP | 8.4.27 | 8.4 |
-| Gravity Forms | 3.1.0.3 and inactive | absent, synthetic model tests |
+| WordPress | 6.5.15, 6.8.13, 6.9.12, 7.0.9 and 7.2 with SQLite Database Integration 3.2.1 | 7.2 with MySQL |
+| PHP | 8.1.29, 8.2.20, 8.3.9, 8.4.27 | 8.1–8.3 lint and mocks, 8.4 full checks |
+| Gravity Forms | 3.0.2.6, 3.1.0.3, 3.3.0 and inactive | absent, synthetic model tests |
 | Plugin Check | 2.2.0 | 2.2.0 |
 | WP-CLI | 3.0.1 | 3.0.1 |
 
-The minimums deliberately follow the verified environment. No older-version support is inferred. Gravity Forms is commercial and installed separately. Its slug cannot be used as a directory-resolved core dependency. The bootstrap checks classes and version during admin menu registration. No frontend form scan or send filter is installed.
+Local integration runs used the following combinations. Use maintained versions for public sites.
+
+| WordPress | PHP | Gravity Forms |
+| --- | --- | --- |
+| 6.5.15 | 8.1.29 | 3.0.2.6 |
+| 6.8.13 | 8.2.20 | 3.1.0.3 |
+| 6.9.12 | 8.3.9 | 3.3.0 |
+| 7.0.9 | 8.1.29 | 3.3.0 |
+| 7.2 | 8.4.27 | 3.1.0.3 |
+
+Other combinations remain unverified. Gravity Forms is commercial and installed separately. Its slug cannot be used as a directory-resolved core dependency. The bootstrap checks classes and version during admin menu registration. No frontend form scan or send filter is installed.
 
 ## Architecture
 
@@ -32,7 +42,7 @@ php tests/mock.php
 python3 scripts/package.py
 wp plugin install "$PWD"/dist/*.zip --activate
 wp plugin install plugin-check --version=2.2.0 --activate
-slug=xenbel-notification-manager-for-gravity-forms
+slug=notification-manager-for-gravity-forms
 wp plugin check "$slug"
 wp plugin check "$slug" --require="$(wp eval 'echo WP_PLUGIN_DIR;')/plugin-check/cli.php"
 ```

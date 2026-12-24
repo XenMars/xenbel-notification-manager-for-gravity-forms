@@ -43,12 +43,20 @@ The [support matrix](development.md) lists actual environments. Local WP_DEBUG e
 - Deactivation cleared recovery values and the scheduled event. Uninstall retained directory data by default and removed it on opt-in. Native notification hashes remained identical across deactivation, reinstallation without Gravity Forms, reactivation and removal. A restricted editor was denied and both forged and expired nonces produced HTTP 403.
 - Chrome on synthetic forms exercised all tabs, tab navigation, page two, empty search, native editor, test preview, forged requests, replacement, undo, status, filtered CSV and 390px viewport. No real recipient or feed was used. The native Gravity Forms editor emitted a browser permissions-policy warning for unload. No JavaScript is shipped by the add-on.
 - Environment diagnostics included WordPress update warnings from deliberately blocked external HTTP, a Gravity Forms WP-CLI mcp-adapter argument collision and Composer E_STRICT deprecations from the local tool. No add-on fatal errors in the final run.
-- The official online validator accepted the Contributors and Screenshots sections of the public readme. Three informational notes remain about the uncommon recipients tag, missing Upgrade Notice and missing donation link. The tag describes actual functionality. There is no earlier release to upgrade and no donation campaign.
+- The official online validator accepted the Contributors and Screenshots sections of the public readme. Only the optional donation link note remains. The readme includes an initial Upgrade Notice.
 - Archive inventory under one slug directory (nine files) includes the main PHP, uninstall.php, admin.css, LICENSE, readme.txt and includes/{model,actions,screen,views}.php. No archives, dev files, dotfiles or listing images. Run the documented checksum check against the local sidecar.
+
+## Candidate audit after the slug change
+
+The legacy basename guard prevents duplicate loading and protects shared settings when uninstalling the new build while the old one is active. Compared forms, settings and recipient data before and after switching builds on disposable sites. Follow the [migration instructions](user-guide.md#switching-preview-builds) to avoid the old cleanup routine. Tested the dashboard and simulated an outdated dependency on each local combination. Also tested a missing dependency. The Plugins warning remained scoped to that screen.
+
+Rejected empty or nested selection values after sanitization. The final test-mail filter now removes itself before downstream handoff. A regression test checks unrelated mail arguments during interception. Neither configuration checks nor simulated mail prove delivery. Rebuilt after aligning version headers and resolving input warnings. Both Plugin Check modes reported no errors.
+
+The listing uses maintainer-supplied icons and AI-generated banner artwork at both standard and high resolutions. Confirm asset rights before publication.
 
 ## Manual steps outstanding
 
-Confirm access to the WordPress.org contact mailbox. Review name and notices, repeat checks after any edits and confirm release evidence. Check third-party permissions and mail integrations on any target site. Older versions, full assistive technology testing, multisite, a previous stable upgrade and delivery to an external mailbox are outside the verified matrix. No production testing. The protected release requires the tested SHA and repository owner review.
+Confirm access to the WordPress.org contact mailbox. Review name and notices, repeat checks after any edits and confirm release evidence. Check third-party permissions and mail integrations on any target site. Versions below the listed minimums, full assistive technology testing, multisite, a previous stable upgrade and delivery to an external mailbox are outside the verified matrix. No production testing. The protected release requires the tested SHA and repository owner review.
 
 After separate authorization sign into the submission page, upload the reviewed installable ZIP, disclose the separate Gravity Forms dependency and explain the isolated test workflow. Keep the contact mailbox monitored. Wait for approval and the assigned slug before following the separate SVN procedure.
 
