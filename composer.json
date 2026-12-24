@@ -1,0 +1,1 @@
+{"name":"xenbel/notification-manager","license":"GPL-2.0-or-later","description":"Manage Gravity Forms notifications","require-dev":{"wp-coding-standards/wpcs":"^3.2","dealerdirect/phpcodesniffer-composer-installer":"^1.1"},"config":{"allow-plugins":{"dealerdirect/phpcodesniffer-composer-installer":true}}}

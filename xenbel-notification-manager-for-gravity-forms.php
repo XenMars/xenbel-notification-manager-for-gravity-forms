@@ -1,0 +1,73 @@
+<?php
+/**
+ * Plugin Name: Xenbel Notification Manager for Gravity Forms
+ * Description: Review notifications, manage shared recipients and preview address changes.
+ * Version: 1.0.0
+ * Requires at least: 7.2
+ * Requires PHP: 8.4
+ * Author: Kseniia Beliaeva
+ * Author URI: https://xenbel.com/
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * Text Domain: xenbel-notification-manager-for-gravity-forms
+ *
+ * @package Xenbel
+ */
+namespace Xenbel\Notifications;
+
+defined( 'ABSPATH' ) || exit;
+
+const VERSION = '1.0.0';
+
+add_action(
+	'xnm_expire',
+	function () {
+		delete_option( 'xnm_undo' );
+	}
+);
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		wp_clear_scheduled_hook( 'xnm_expire' );
+		delete_option( 'xnm_undo' );
+		delete_option( 'xnm_busy' );
+	}
+);
+
+add_action(
+	'admin_menu',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( ! class_exists( 'GFForms' ) || ! class_exists( 'GFAPI' ) || ! class_exists( 'GFFormsModel' ) || version_compare( \GFForms::$version, '3.1.0.3', '<' ) ) {
+			add_action(
+				'admin_notices',
+				function () {
+					if ( 'plugins' === get_current_screen()->id ) {
+						echo '<div class="notice notice-warning"><p>' . esc_html( __( 'Xenbel Notification Manager requires active Gravity Forms 3.1.0.3 or later.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p></div>';
+					}
+				}
+			);
+			return;
+		}
+		require_once __DIR__ . '/includes/model.php';
+		if ( ! allowed() ) {
+			return;
+		}
+		require_once __DIR__ . '/includes/actions.php';
+		require_once __DIR__ . '/includes/screen.php';
+		$title = __( 'Notification Manager', 'xenbel-notification-manager-for-gravity-forms' );
+		$page  = add_submenu_page( 'gf_edit_forms', $title, $title, 'manage_options', 'xnm-manager', __NAMESPACE__ . '\screen' );
+		add_action( 'load-' . $page, __NAMESPACE__ . '\dispatch' );
+		add_action(
+			'admin_enqueue_scripts',
+			function ( $hook ) use ( $page ) {
+				if ( $hook === $page ) {
+					wp_enqueue_style( 'xnm-manager', plugins_url( 'admin.css', __FILE__ ), array(), VERSION );
+				}
+			}
+		);
+	},
+	99
+);
