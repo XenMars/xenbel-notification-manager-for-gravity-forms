@@ -23,7 +23,13 @@ Candidate 1.0.0 is under review by its maintainer. The tested baseline is WordPr
 - **Health Check** reports likely issues and links to the editor. A clean check cannot establish delivery.
 - **Settings** controls recovery time, export and uninstall behavior.
 
-![Synthetic forms with static, routed, managed, field and merge tag destinations](docs/notifications.png)
+![Notifications for the Contact us form with search, filters and managed, field-based and static destinations.](docs/notifications.png)
+
+## Review changes before saving
+
+![One selected address change and one unchecked change in the replacement preview](.wordpress-org/screenshot-5.png)
+
+[Recipients](docs/recipients.png) · [Search & Replace](.wordpress-org/screenshot-4.png) · [Health Check](.wordpress-org/screenshot-6.png) · [Settings](.wordpress-org/screenshot-7.png) · [Test mail preview](.wordpress-org/screenshot-8.png)
 
 ## Boundaries and privacy
 

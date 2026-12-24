@@ -38,6 +38,17 @@ No. Use the picker for a single static To address. Edit routing and dynamic dest
 
 The site accepted the message for transport. Delivery is unverified. Some custom mail configurations block testing.
 
+== Screenshots ==
+
+1. Dashboard totals for six forms, notification states, managed recipients and audit findings.
+2. Notifications for the Contact us form with search, filters and managed, field-based and static destinations.
+3. The Operations recipient linked to two notifications.
+4. Search & Replace scoped to two forms and the To field.
+5. Replacement preview with one address change selected and one excluded.
+6. Health Check findings with severity, location and links to the native editor.
+7. Settings for undo retention, CSV export, uninstall cleanup and support.
+8. Plain text test preview with one synthetic recipient before sending.
+
 == Changelog ==
 
 = 1.0.0 =

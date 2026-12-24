@@ -23,5 +23,5 @@ Under [WordPress.org guidelines 7, 10 and 11](https://developer.wordpress.org/pl
 ## Before applying
 
 - Confirm the public developer details, contact route, category, product page with a working download, release version, publication date and listing copy. The GitHub source archive is unsuitable as the installation link.
-- The existing README images show the earlier interface. They do not match the submission aspect ratio. Keep them unchanged until the site owner approves the updated interface. If supplying a screenshot, use 680:346 proportions (recommended 1360 × 692) in JPG or PNG. The optional card image uses 285:130 proportions (recommended 570 × 260). The form lists a 64 MB limit for each.
+- The [listing screenshot](gravity-forms/screenshot.png) is a 1360 × 692 PNG. The [card image](gravity-forms/card.png) is a 570 × 260 PNG showing the responsive dashboard totals. Both are browser captures of synthetic data. Both are below the 64 MB limit and excluded from the installable ZIP.
 - Check the current form and agreements again with the owner before submission. Gravity Forms marketplace review and WordPress.org approval are separate processes.
