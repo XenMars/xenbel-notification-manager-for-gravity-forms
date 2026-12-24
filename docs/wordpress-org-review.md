@@ -1,0 +1,53 @@
+# Directory review record
+
+Reviewed on 2026-12-24. This is developer evidence. Only the directory team can approve a submission. No directory submission or SVN publication has been made.
+
+## Official material
+
+- [Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/)
+- [Detailed Plugin Guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/)
+- [Common issues](https://developer.wordpress.org/plugins/wordpress-org/common-issues/)
+- [Header requirements](https://developer.wordpress.org/plugins/plugin-basics/header-requirements/)
+- [Plugin readmes](https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/)
+- [Submission page](https://wordpress.org/plugins/developers/add/)
+- [Plugin Check](https://wordpress.org/plugins/plugin-check/)
+- [Readme Validator](https://wordpress.org/plugins/developers/readme-validator/)
+- [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/)
+- [Gravity Forms docs](https://docs.gravityforms.com/)
+- [Notification settings](https://docs.gravityforms.com/notifications-settings-reference/)
+- [Notification object](https://docs.gravityforms.com/notifications-object/)
+- [GFAPI writes](https://docs.gravityforms.com/updating-forms-with-the-gfapi/)
+- [Notification filters](https://docs.gravityforms.com/gform_notification/)
+
+## FAQ and directory checklist
+
+| Review area | Evidence and remaining work |
+| --- | --- |
+| Ownership, name, URL and trademark (guidelines 1, 4, 17) | Original independent add-on. Exact-name public search, directory slug and authenticated GitHub search found no matching product. Author site responded over HTTPS. No third-party logos or endorsement. Final slug and contributor account require directory confirmation. |
+| Licensing, responsibility and readable code (1–4) | LICENSE and PHP header, original PHP and CSS. No binary assets, dependencies or proprietary sources in the ZIP. Track dependency compatibility and reports via SECURITY.md. |
+| Functional free product, services, privacy and code origin (5–8) | No trial, premium code, remote scripts, automatic updates, remote assets, tracking or external account. Commercial Gravity Forms is installed separately. Test mail is explicit. Confirm eligibility of the commercial dependency with reviewers. See user guide for stored data and deletion. |
+| Administration, attribution, spam, links and dashboard (9–12) | One scoped submenu and dependency notice on Plugins. No frontend credits, ads, modification of public forms, unsolicited contacts or review prompts. |
+| Libraries, packaging and release discipline (13–16) | Uses WordPress APIs and local CSS. No bundled libraries, generated code or keyword stuffing. Build allowlist in scripts/package.py. SVN access, limited release commits and numeric tags apply only after approval. |
+| Directory administration (18 and FAQ) | Monitor the verified account mailbox, answer reviewers, fix issues promptly and follow directory decisions. Check availability again before submission. |
+| Input, authorization and output | includes/screen.php verifies capability, operation nonce and signed preview. includes/model.php enforces object access. includes/actions.php uses allowlisted destinations, read-back and undo. No direct database queries, public endpoints or entry access. See tests/integration.php. |
+| Internationalization and prefix | Literal matching text domain. Namespaced PHP, xenbel_nm_ options and filter, xnm-manager page and stylesheet. Header, directory and main file use the same proposed slug. See releasing.md for reassignment. |
+| Readme and headers | Numeric candidate 1.0.0, matching changelog and dependencies. No Requires Plugins header for the non-directory dependency. Minimums are a conservative engineering choice. |
+
+## Executed checks
+
+The [support matrix](development.md) lists actual environments. Local WP_DEBUG enabled with blocked outbound HTTP and captured mail. Public CI uses the package without Gravity Forms. See [Actions](https://github.com/XenMars/xenbel-notification-manager-for-gravity-forms/actions/workflows/checks.yml).
+
+- PHP lint, PHPCS WordPress-Core ruleset, mock tests, version and checksum check. This is a style subset of WPCS. Plugin Check adds security and directory checks.
+- Installed the ZIP. Official Plugin Check 2.2.0 default CLI and CLI with plugin-check/cli.php loaded before WordPress both reported no findings. The first pass flagged exception escaping, request method sanitization and unslashing, and a short hook prefix. Fixed all four without disabling checks. Static CLI alone cannot cover runtime checks. Neither mode replaces exercising the admin screens.
+- Real Gravity Forms fixtures covered explicit links, independent same-address notifications, permissions, static, field and routed destinations, merge tags, inactive notifications, preservation of metadata, stale previews, selective changes, failed write recovery, later edits, isolated mail, audit immutability, formula and header inputs. Custom tags were rejected as a design choice after the native validator and expansion experiment documented in development.md.
+- Deactivation cleared recovery values and the scheduled event. Uninstall retained directory data by default and removed it on opt-in. Native notification hashes remained identical across deactivation, reinstallation without Gravity Forms, reactivation and removal. A restricted editor was denied and both forged and expired nonces produced HTTP 403.
+- Chrome on synthetic forms exercised all tabs, tab navigation, page two, empty search, native editor, test preview, forged requests, replacement, undo, status, filtered CSV and 390px viewport. No real recipient or feed was used. The native Gravity Forms editor emitted a browser permissions-policy warning for unload. No JavaScript is shipped by the add-on.
+- Environment diagnostics included WordPress update warnings from deliberately blocked external HTTP, a Gravity Forms WP-CLI mcp-adapter argument collision and Composer E_STRICT deprecations from the local tool. No add-on fatal errors in the final run.
+- Official online validator received only the public readme. Five informational notes concerned missing Contributors, the uncommon recipients tag, no Upgrade Notice, no Screenshots section and no donation link. Obtain the verified WordPress.org username before submission. The tag describes actual functionality. There is no earlier release to upgrade, no donation campaign and no directory screenshot assets yet. Repository screenshots use synthetic data. Revalidate the final listing.
+- Archive inventory under one slug directory (nine files) includes the main PHP, uninstall.php, admin.css, LICENSE, readme.txt and includes/{model,actions,screen,views}.php. No archives, dev files, dotfiles or listing images. Run the documented checksum check against the local sidecar.
+
+## Manual steps outstanding
+
+Verify the WordPress.org owner, contributor and contact mailbox. Review name and notices, repeat checks after any edits and confirm release evidence. Check third-party permissions and mail integrations on any target site. Older versions, full assistive technology testing, multisite, a previous stable upgrade and delivery to an external mailbox are outside the verified matrix. No production testing. The protected release requires the tested SHA and repository owner review.
+
+After separate authorization sign into the submission page, upload the reviewed installable ZIP, disclose the separate Gravity Forms dependency and explain the isolated test workflow. Keep the contact mailbox monitored. Wait for approval and the assigned slug before following the separate SVN procedure.

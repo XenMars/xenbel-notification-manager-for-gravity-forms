@@ -1,0 +1,13 @@
+# Releasing
+
+1. Start on a clean main. For a new version run `python3 scripts/package.py 1.0.1` with the intended unused SemVer. VERSION drives both PHP versions, the readme Stable tag, changelog headings and archive metadata. The script checks existing markers and rejects downgrades. Review the date, move Unreleased items to the dated section and write the short readme entry. Remove candidate wording before promotion.
+2. Run the [development checks](development.md). Build with `python3 scripts/package.py`. Check `unzip -l dist/*.zip` and `(cd dist && shasum -a 256 -c *.sha256)`. Only named readable PHP, CSS, license and readme files enter the reproducible package. Install this exact ZIP on clean WordPress and repeat real dependency, browser, lifecycle and official validation checks.
+3. Push reviewed commits to main. Verify the remote SHA and Checks workflow. Record the private integration result against that exact SHA. The stable GitHub environment requires owner review and accepts version tags only. Set its GF_VERIFIED_SHA variable to the complete tested commit only after successful integration. Check the release notes and ensure no matching Git tag, GitHub Release or directory tag exists.
+4. Create the matching annotated tag, for example `git tag -a v1.0.0 -m "Release 1.0.0"`, and push that single tag. Approve the protected job after confirming the evidence. The tag workflow reruns checks, verifies ancestry and version, builds and publishes the ZIP, SHA-256 and changelog excerpt. It is the sole publisher. Download the named assets, verify checksum and install again. Clear the environment variable. Do not use GitHub source archives for installation.
+5. For a defect document impact and mitigation, increment the patch version and repeat verification. Never reuse a published tag or rewrite history.
+
+## WordPress.org after authorization
+
+Submit manually only after resolving the [review checklist](wordpress-org-review.md). Await directory approval and assigned SVN access. If the assigned slug differs, rename the folder and main file together, replace the literal text domain and all slug references in build scripts, tests, workflows and documentation, regenerate translations and repeat checks. Retain stable option keys.
+
+After approval check out the assigned repository. Copy only the extracted distribution into trunk. Put separately reviewed listing images in assets, outside trunk. Update readme screenshot captions to match real filenames. Review svn status and diff. Commit trunk, then copy the approved trunk revision to tags/1.0.0 with numeric Stable tag 1.0.0. Verify the public download and install it. Repeat with new numeric versions for updates. GitHub releases never push SVN or change the site updater.
