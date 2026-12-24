@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 function ensure( $ok ) {
 	if ( ! $ok ) {
-		throw new \RuntimeException( __( 'Invalid selection, missing access or changed data. Refresh and preview again.', 'xenbel-notification-manager-for-gravity-forms' ) );
+		throw new \RuntimeException( esc_html__( 'Invalid selection, missing access or changed data. Refresh and preview again.', 'xenbel-notification-manager-for-gravity-forms' ) );
 	}
 }
 
@@ -54,7 +54,7 @@ function plan( $p ) {
 		foreach ( array( $p['old'], $p['new'] ) as $a ) {
 			ensure( email( $domain ? 'x@' . $a : $a ) );
 		}
-		ensure( $p['forms'] && $p['fields'] );
+		ensure( $p['forms'] && count( $p['forms'] ) <= 50 && $p['fields'] && in_array( $p['mode'], array( 'email', 'domain' ), true ) );
 		foreach ( array_unique( $p['forms'] ) as $fid ) {
 			ensure( ctype_digit( $fid ) );
 			$f = form( (int) $fid );
@@ -141,15 +141,15 @@ function modify( &$n, $k, $value ) {
 
 function snapshot( $items ) {
 	if ( ! $items ) {
-		delete_option( 'xnm_undo' );
-		wp_clear_scheduled_hook( 'xnm_expire' );
+		delete_option( 'xenbel_nm_undo' );
+		wp_clear_scheduled_hook( 'xenbel_nm_expire' );
 		return;
 	}
-	$until = time() + HOUR_IN_SECONDS * ( get_option( 'xnm_settings' )['hours'] ?? 24 );
-	wp_clear_scheduled_hook( 'xnm_expire' );
-	ensure( wp_schedule_single_event( $until, 'xnm_expire' ) );
-	update_option( 'xnm_undo', compact( 'until', 'items' ), false );
-	ensure( ( get_option( 'xnm_undo' )['items'] ?? null ) === $items );
+	$until = time() + HOUR_IN_SECONDS * ( get_option( 'xenbel_nm_settings' )['hours'] ?? 24 );
+	wp_clear_scheduled_hook( 'xenbel_nm_expire' );
+	ensure( wp_schedule_single_event( $until, 'xenbel_nm_expire' ) );
+	update_option( 'xenbel_nm_undo', compact( 'until', 'items' ), false );
+	ensure( ( get_option( 'xenbel_nm_undo' )['items'] ?? null ) === $items );
 }
 
 function commit_rows( $rows, $undo = false ) {
@@ -171,12 +171,12 @@ function commit_rows( $rows, $undo = false ) {
 			$n                                = $f['notifications'][ $nid ] ?? null;
 			$now                              = 'isActive' === $k ? ( $n[ $k ] ?? null ) : ( fields( $n ?? array() )[ $k ] ?? null );
 			$label                            = $key . ' ' . $k;
-			if ( ! $n || ( $undo ? ( $now !== $new || ( 'to' === $k && ( $d['links'][ $key ] ?? '' ) !== ( $row[5] ?? '' ) ) ) : digest( $n ) !== $hash ) ) {
+			if ( ! $n || ( $undo ? ( $now !== $new || ( str_starts_with( $k, 'route' ) && digest( $n['routing'][ (int) substr( $k, 5 ) ] ?? null ) !== ( $row[6] ?? null ) ) || ( 'to' === $k && ( $d['links'][ $key ] ?? '' ) !== ( $row[5] ?? '' ) ) ) : digest( $n ) !== $hash ) ) {
 				$results[] = $label . ' — ' . __( 'Conflict or missing access', 'xenbel-notification-manager-for-gravity-forms' );
 				continue;
 			}
 			modify( $list[ $nid ], $k, $undo ? $old : $new );
-			$pending[] = $undo ? $row : array( $key, $k, $old, $new, $hash, $d['links'][ $key ] ?? '' );
+			$pending[] = $undo ? $row : array( $key, $k, $old, $new, $hash, $d['links'][ $key ] ?? '', str_starts_with( $k, 'route' ) ? digest( $list[ $nid ]['routing'][ (int) substr( $k, 5 ) ] ) : null );
 		}
 		if ( ! $pending ) {
 			continue;
@@ -250,7 +250,7 @@ function apply_plan( $p, $plan ) {
 			$d['people'][ $p['person'] ? $p['person'] : wp_generate_uuid4() ] = $plan['changes'];
 		}
 		ensure( directory() === $prior );
-		update_option( 'xnm_directory', $d, false );
+		update_option( 'xenbel_nm_directory', $d, false );
 		ensure( directory() === $d );
 		$results[] = __( 'Directory saved.', 'xenbel-notification-manager-for-gravity-forms' );
 		if ( $rows ) {

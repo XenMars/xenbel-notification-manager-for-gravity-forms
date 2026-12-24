@@ -12,3 +12,8 @@
 .xnm del {color:#8a2424}
 .xnm ins {color:#146630}
 .xnm :focus-visible {outline:2px solid #135e96;outline-offset:2px}
+.xnm .xnm-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;border:0;background:transparent;padding:0}
+.xnm .xnm-overview a {background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;margin:0;padding:22px 14px;font-weight:600}
+.xnm .xnm-overview a:nth-child(5) {border-left-color:#b32d2e}
+.xnm .xnm-overview a:nth-child(6) {border-left-color:#996800}
+.xnm fieldset legend {font-weight:600;background:white;padding:4px 8px}

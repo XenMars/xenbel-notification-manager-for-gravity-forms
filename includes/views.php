@@ -52,13 +52,13 @@ function notifications( $forms, $d, $names, $batch ) {
 		echo '<p>' . esc_html( __( 'No matching notifications.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p>';
 		return;
 	}
-	if ( empty( get_option( 'xnm_settings' )['noexport'] ) ) {
+	if ( empty( get_option( 'xenbel_nm_settings' )['noexport'] ) ) {
 		start( 'export' );
 		finish( __( 'Export filtered CSV', 'xenbel-notification-manager-for-gravity-forms' ) );
 	}
 	$page = max( 1, (int) query_value( 'pg', 1 ) );
 	echo '<form id="xnm-bulk" method="post">';
-	wp_nonce_field( 'xnm_status', 'xnm_nonce', false );
+	hidden( 'xenbel_nm_nonce', wp_create_nonce( 'xenbel_nm_status' ) );
 	hidden( 'op', 'status' );
 	choose(
 		__( 'Selected rows', 'xenbel-notification-manager-for-gravity-forms' ),
@@ -81,7 +81,7 @@ function notifications( $forms, $d, $names, $batch ) {
 		echo '<details><summary>' . esc_html( __( 'Edit or test', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</summary>';
 		$params = compact( 'key' );
 		foreach ( fields( $n ) as $k => $v ) {
-			if ( ! simple( $k, $v ) || ( 'to' === $k && isset( $d['links'][ $key ] ) ) ) {
+			if ( str_starts_with( $k, 'route' ) || ! simple( $k, $v ) || ( 'to' === $k && isset( $d['links'][ $key ] ) ) ) {
 				continue;
 			}
 			start( 'edit', $params + array( 'field' => $k ) );
@@ -188,7 +188,7 @@ function replacement( $names ) {
 	finish( __( 'Preview replacement', 'xenbel-notification-manager-for-gravity-forms' ) );
 }
 function settings() {
-	$s = get_option( 'xnm_settings', array() );
+	$s = get_option( 'xenbel_nm_settings', array() );
 	echo '<p>' . esc_html( __( 'Only the latest batch can be undone. Default retention is 24 hours. Deactivation clears recovery data. Uninstall keeps recipients and settings unless removal is selected. Native forms remain intact.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p>';
 	start( 'settings' );
 	choose(
@@ -230,10 +230,10 @@ function screen() {
 	}
 	echo '</nav>';
 	preview( state() );
-	$saved = get_option( 'xnm_undo' );
+	$saved = get_option( 'xenbel_nm_undo' );
 	if ( $saved && $saved['until'] > time() ) {
 		start( 'undo' );
-		wp_nonce_field( 'xnm_restore_' . digest( $saved ), 'restore', false );
+		wp_nonce_field( 'xenbel_nm_restore_' . digest( $saved ), 'restore', false );
 		finish( __( 'Undo latest batch', 'xenbel-notification-manager-for-gravity-forms' ) );
 	}
 	if ( $pages > 1 ) {
@@ -266,6 +266,11 @@ function screen() {
 			settings();
 			break;
 		default:
+			$levels   = array(
+				'error'   => __( 'Errors', 'xenbel-notification-manager-for-gravity-forms' ),
+				'warning' => __( 'Warnings', 'xenbel-notification-manager-for-gravity-forms' ),
+				'info'    => __( 'Advisories', 'xenbel-notification-manager-for-gravity-forms' ),
+			);
 			$counts   = array(
 				'error'   => 0,
 				'warning' => 0,
@@ -294,18 +299,31 @@ function screen() {
 					if ( ! $health || ( query_value( 'severity' ) && query_value( 'severity' ) !== $level ) ) {
 						continue;
 					}
-					echo '<p><strong>' . esc_html( $level . ' — ' . $names[ $f['id'] ] . ' / ' . $id ) . '</strong> ' . esc_html( $reason ) . ' ';
+					echo '<p><strong>' . esc_html( $levels[ $level ] . ' — ' . $names[ $f['id'] ] . ' / ' . $id ) . '</strong> ' . esc_html( $reason ) . ' ';
 					native_link( $f['id'], $id );
 					echo '</p>';
 				}
 			}
+			if ( 1 === $batch ) {
+				$available = array_map( 'intval', \GFFormsModel::get_form_ids( null, false ) );
+				foreach ( $d['links'] as $key => $person ) {
+					if ( allowed( (int) $key ) && ! in_array( (int) $key, $available, true ) ) {
+						++$counts['warning'];
+						if ( $health && in_array( query_value( 'severity' ), array( '', 'warning' ), true ) ) {
+									echo '<p>' . esc_html( $levels['warning'] . ' — ' . $key . ' ' . __( 'Linked form missing or trashed.', 'xenbel-notification-manager-for-gravity-forms' ) ) . ' ';
+									link( url( 'recipients' ), __( 'Review link', 'xenbel-notification-manager-for-gravity-forms' ) );
+									echo '</p>';
+						}
+					}
+				}
+			}
 			if ( $health ) {
-				if ( ! array_sum( $counts ) ) {
+				if ( ! array_sum( $counts ) || ( query_value( 'severity' ) && empty( $counts[ query_value( 'severity' ) ] ) ) ) {
 					echo '<p>' . esc_html( __( 'No findings.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p>';
 				}
 				break;
 			}
-			echo '<section>';
+			echo '<section class="xnm-overview">';
 			$args = array( 'batch' => $batch );
 			link( url( 'dashboard', $args + array( 'list' => 1 ) ), __( 'Forms', 'xenbel-notification-manager-for-gravity-forms' ) . ' (' . count( $forms ) . ')' );
 			foreach ( array(
@@ -316,7 +334,7 @@ function screen() {
 			}
 			link( url( 'recipients' ), __( 'Recipients', 'xenbel-notification-manager-for-gravity-forms' ) . ' (' . count( $d['people'] ) . ')' );
 			foreach ( $counts as $key => $count ) {
-				link( url( 'health', $args + array( 'severity' => $key ) ), $key . ' (' . $count . ')' );
+				link( url( 'health', $args + array( 'severity' => $key ) ), $levels[ $key ] . ' (' . $count . ')' );
 			}
 			echo '</section>';
 			if ( query_value( 'list' ) ) {

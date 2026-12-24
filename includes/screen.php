@@ -43,7 +43,7 @@ function hidden( $name, $value ) {
 }
 function start( $op, $params = array() ) {
 	echo '<form method="post">';
-	wp_nonce_field( 'xnm_' . $op, 'xnm_nonce', false );
+	hidden( 'xenbel_nm_nonce', wp_create_nonce( 'xenbel_nm_' . $op ) );
 	hidden( 'op', $op );
 	foreach ( $params as $key => $value ) {
 		if ( is_array( $value ) ) {
@@ -107,7 +107,7 @@ function overview( $forms, $d ) {
 			$to   = 'routing' === $type ? implode( ', ', array_column( $n['routing'] ?? array(), 'email' ) ) : ( $n['to'] ?? '' );
 			if ( $person ) {
 				$type = __( 'Managed', 'xenbel-notification-manager-for-gravity-forms' ) . ' ' . ( $d['people'][ $person ]['name'] ?? '?' ) . ( ( $d['people'][ $person ]['email'] ?? null ) !== $to || 'email' !== kind( $n ) ? ' — ' . __( 'Conflict', 'xenbel-notification-manager-for-gravity-forms' ) : '' );
-			} elseif ( 'email' === $type && str_contains( $to, '{' ) ) {
+			} elseif ( 'email' === $type && is_string( $to ) && str_contains( $to, '{' ) ) {
 				$type = __( 'Merge tag', 'xenbel-notification-manager-for-gravity-forms' );
 			}
 			$row = array( $f['title'] . ' #' . $fid, $n['name'] . ' #' . $id, $n['event'] ?? '', active( $n ) ? __( 'Enabled', 'xenbel-notification-manager-for-gravity-forms' ) : __( 'Disabled', 'xenbel-notification-manager-for-gravity-forms' ), $type, $to, ( $n['fromName'] ?? '' ) . ' ' . ( $n['from'] ?? '' ), $n['replyTo'] ?? '', $n['cc'] ?? '', $n['bcc'] ?? '', $n['subject'] ?? '' );
@@ -151,11 +151,11 @@ function dispatch() {
 	if ( ! allowed() ) {
 		wp_die( esc_html( __( 'Access denied.', 'xenbel-notification-manager-for-gravity-forms' ) ) );
 	}
-	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		return;
 	}
 	$op = isset( $_POST['op'] ) && is_string( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
-	check_admin_referer( 'xnm_' . $op, 'xnm_nonce' );
+	check_admin_referer( 'xenbel_nm_' . $op, 'xenbel_nm_nonce' );
 	$locked = false;
 	try {
 		$p = compact( 'op' );
@@ -168,7 +168,7 @@ function dispatch() {
 		foreach ( array( 'keys', 'forms', 'fields', 'chosen' ) as $k ) {
 			$p[ $k ] = array();
 			if ( isset( $_POST[ $k ] ) ) {
-				ensure( is_array( $_POST[ $k ] ) );
+				ensure( is_array( $_POST[ $k ] ) && count( $_POST[ $k ] ) <= 300 );
 				foreach ( array_map( 'sanitize_text_field', wp_unslash( $_POST[ $k ] ) ) as $v ) {
 					$p[ $k ][] = $v;
 				}
@@ -177,16 +177,19 @@ function dispatch() {
 		$chosen = $p['chosen'];
 		unset( $p['chosen'] );
 		if ( 'export' === $op ) {
-			ensure( empty( get_option( 'xnm_settings' )['noexport'] ) );
+			ensure( empty( get_option( 'xenbel_nm_settings' )['noexport'] ) );
 			export_rows( overview( scope()[0], directory() ) );
 		}
-		$locked = add_option( 'xnm_busy', time(), '', false );
+		if ( (int) get_option( 'xenbel_nm_busy', 0 ) < time() - 600 && get_option( 'xenbel_nm_busy' ) ) {
+			delete_option( 'xenbel_nm_busy' );
+		}
+		$locked = add_option( 'xenbel_nm_busy', time(), '', false );
 		ensure( $locked );
 		$results = array();
 		if ( 'settings' === $op ) {
 			ensure( in_array( $p['hours'], array( '1', '24', '72' ), true ) );
 			update_option(
-				'xnm_settings',
+				'xenbel_nm_settings',
 				array(
 					'hours'    => (int) $p['hours'],
 					'remove'   => ! empty( $p['remove'] ),
@@ -196,9 +199,11 @@ function dispatch() {
 			);
 			$results[] = __( 'Settings saved.', 'xenbel-notification-manager-for-gravity-forms' );
 		} elseif ( 'undo' === $op ) {
-			$saved = get_option( 'xnm_undo' );
+			$saved = get_option( 'xenbel_nm_undo' );
 			ensure( $saved && $saved['until'] > time() );
-			check_admin_referer( 'xnm_restore_' . digest( $saved ), 'restore' );
+			ensure( isset( $_POST['restore'] ) && is_string( $_POST['restore'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['restore'] ) ), 'xenbel_nm_restore_' . digest( $saved ) ) );
+			foreach ( $saved['items'] as $item ) {
+				ensure( allowed( (int) $item[0] ) ); }
 			list(, $results) = commit_rows( $saved['items'], true );
 		} elseif ( in_array( $op, array( 'unlink', 'delete' ), true ) ) {
 			$d = permitted_directory();
@@ -209,14 +214,14 @@ function dispatch() {
 				ensure( isset( $d['people'][ $p['person'] ] ) && ! in_array( $p['person'], $d['links'], true ) );
 				unset( $d['people'][ $p['person'] ] );
 			}
-			ensure( update_option( 'xnm_directory', $d, false ) );
+			ensure( update_option( 'xenbel_nm_directory', $d, false ) );
 			$results[] = __( 'Directory updated. Native addresses retained.', 'xenbel-notification-manager-for-gravity-forms' );
 		} else {
 			if ( in_array( $op, array( 'bind', 'person' ), true ) ) {
 				permitted_directory();
 			}
 			$plan  = plan( $p );
-			$nonce = 'xnm_confirm_' . digest( array( $p, $plan ) );
+			$nonce = 'xenbel_nm_confirm_' . digest( array( $p, $plan ) );
 			if ( ! isset( $_POST['confirm'] ) ) {
 				$view = compact( 'plan', 'nonce', 'p' );
 				state( $view );
@@ -229,7 +234,7 @@ function dispatch() {
 		$results = array( $error->getMessage() );
 	} finally {
 		if ( $locked ) {
-			delete_option( 'xnm_busy' );
+			delete_option( 'xenbel_nm_busy' );
 		}
 	}
 	$view = compact( 'results' );

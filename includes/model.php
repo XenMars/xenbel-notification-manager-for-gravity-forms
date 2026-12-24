@@ -8,7 +8,8 @@ namespace Xenbel\Notifications;
 defined( 'ABSPATH' ) || exit;
 
 function allowed( $id = 0 ) {
-	return current_user_can( 'manage_options' ) && ( current_user_can( 'gform_full_access', $id ) || current_user_can( 'gravityforms_edit_forms', $id ) ) && ( ! $id || apply_filters( 'xnm_can_manage_form', true, $id, get_current_user_id() ) );
+	$id = (int) $id;
+	return current_user_can( 'manage_options' ) && ( current_user_can( 'gform_full_access', $id ) || current_user_can( 'gravityforms_edit_forms', $id ) ) && ( ! $id || apply_filters( 'xenbel_nm_can_manage_form', true, $id, get_current_user_id() ) );
 }
 function form( $id ) {
 	if ( ! $id || ! allowed( $id ) ) {
@@ -19,7 +20,7 @@ function form( $id ) {
 }
 function directory() {
 	return get_option(
-		'xnm_directory',
+		'xenbel_nm_directory',
 		array(
 			'people' => array(),
 			'links'  => array(),
@@ -99,7 +100,7 @@ function audit( $f, $d ) {
 		$type  = kind( $n );
 		$key   = $f['id'] . '/' . $id;
 		$level = active( $n ) && ! empty( $f['is_active'] ) ? 'error' : 'info';
-		if ( ! in_array( $type, array( 'field', 'email', 'routing' ), true ) || ( ! empty( $n['service'] ) && 'WordPress' !== $n['service'] ) ) {
+		if ( str_contains( (string) ( is_string( $n['to'] ?? null ) ? $n['to'] : '' ), '{recipient:' ) || ! in_array( $type, array( 'field', 'email', 'routing' ), true ) || ( ! empty( $n['service'] ) && 'WordPress' !== $n['service'] ) ) {
 			$out[] = array( $id, 'info', __( 'Review custom delivery logic.', 'xenbel-notification-manager-for-gravity-forms' ) );
 		}
 		if ( 'field' === $type && ! in_array( (string) ( $n['to'] ?? '' ), $ids, true ) ) {

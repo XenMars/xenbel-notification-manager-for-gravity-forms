@@ -20,17 +20,17 @@ defined( 'ABSPATH' ) || exit;
 const VERSION = '1.0.0';
 
 add_action(
-	'xnm_expire',
+	'xenbel_nm_expire',
 	function () {
-		delete_option( 'xnm_undo' );
+		delete_option( 'xenbel_nm_undo' );
 	}
 );
 register_deactivation_hook(
 	__FILE__,
 	function () {
-		wp_clear_scheduled_hook( 'xnm_expire' );
-		delete_option( 'xnm_undo' );
-		delete_option( 'xnm_busy' );
+		wp_clear_scheduled_hook( 'xenbel_nm_expire' );
+		delete_option( 'xenbel_nm_undo' );
+		delete_option( 'xenbel_nm_busy' );
 	}
 );
 
