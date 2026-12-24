@@ -1,0 +1,36 @@
+name: Protected release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  publish:
+    needs: checks
+    environment: stable
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require reviewed integration commit and exact version
+        env:
+          VERIFIED: ${{ vars.GF_VERIFIED_SHA }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$VERIFIED"
+          git merge-base --is-ancestor HEAD origin/main
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          python3 scripts/package.py
+          (cd dist && sha256sum -c *.sha256)
+          awk '/^## \[Unreleased\]/{next} /^## /{if (started) exit; started=1} started' CHANGELOG.md > "$RUNNER_TEMP/notes"
+          test -s "$RUNNER_TEMP/notes"
+      - name: Publish verified archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --verify-tag --notes-file "$RUNNER_TEMP/notes"

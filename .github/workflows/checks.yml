@@ -1,0 +1,54 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4.5
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: lab
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          tools: composer:2, wp-cli:3.0.1
+          extensions: mysqli, mbstring, zip
+          coverage: none
+      - name: Lint, verify and build
+        run: |
+          composer install --no-interaction --prefer-dist
+          for file in *.php includes/*.php tests/*.php; do php -l "$file"; done
+          vendor/bin/phpcs --standard=WordPress-Core *.php includes
+          php tests/mock.php
+          python3 scripts/package.py
+          (cd dist && sha256sum -c *.sha256)
+      - name: Install the distribution and run official static and runtime checks
+        run: |
+          mkdir "$RUNNER_TEMP/wp"
+          cd "$RUNNER_TEMP/wp"
+          wp core download --version=7.2
+          wp config create --dbname=lab --dbuser=root --dbpass='' --dbhost=127.0.0.1 --skip-salts
+          wp core install --url=http://localhost --title=Lab --admin_user=reviewer --admin_email=lab@example.test --admin_password="$(openssl rand -hex 24)" --skip-email
+          wp plugin install plugin-check --version=2.2.0 --activate
+          wp plugin install "$GITHUB_WORKSPACE"/dist/*.zip --activate
+          slug=xenbel-notification-manager-for-gravity-forms
+          wp plugin check "$slug"
+          wp plugin check "$slug" --require=wp-content/plugins/plugin-check/cli.php
+          wp plugin deactivate "$slug"
+          wp plugin uninstall "$slug"
