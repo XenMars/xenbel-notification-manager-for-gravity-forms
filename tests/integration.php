@@ -5,7 +5,7 @@ if ( ! defined('WP_CLI') || 'local' !== wp_get_environment_type() || getenv('XEN
 	throw new RuntimeException('Disposable site required');
 }
 foreach (array('model','actions','screen','views') as $file) {
-	require_once WP_PLUGIN_DIR.'/xenbel-notification-manager-for-gravity-forms/includes/'.$file.'.php';
+	require_once WP_PLUGIN_DIR.'/notification-manager-for-gravity-forms/includes/'.$file.'.php';
 }
 function xenbel_assert($ok,$label) {
 	if (!$ok) throw new RuntimeException($label);
@@ -84,6 +84,14 @@ X\commit_rows(get_option('xenbel_nm_undo')['items'],true);
 xenbel_assert(X\form($a)['notifications']===$base,'recover partial write');
 $mail=array();
 add_filter('pre_wp_mail',function($result,$args) use(&$mail){$mail[]=$args;return true;},PHP_INT_MAX,2);
+$nested = static function($result,$args) {
+ if ($args['to']==='capture@example.test') {
+  $other=apply_filters('wp_mail',array('to'=>'other@example.test'));
+  xenbel_assert($other['to']==='other@example.test','unrelated mail remains independent');
+ }
+ return $result;
+};
+add_filter('pre_wp_mail',$nested,99,2);
 xenbel_run(array('op'=>'test','key'=>"$a/primary",'email'=>'capture@example.test'));
 xenbel_assert(count($mail)===1&&$mail[0]['to']==='capture@example.test'&&!$mail[0]['headers']&&!$mail[0]['attachments']&&str_starts_with($mail[0]['subject'],'[TEST]'),'isolated mail');
 $findings=X\audit(X\form($a),X\directory());

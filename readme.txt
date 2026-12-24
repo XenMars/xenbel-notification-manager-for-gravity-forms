@@ -1,9 +1,9 @@
 === Notification Manager for Gravity Forms ===
 Contributors: xenbelyaeva
-Tags: notifications, gravity forms, email, recipients
-Requires at least: 7.2
+Tags: notifications, gravity forms, email
+Requires at least: 6.5.15
 Tested up to: 7.2
-Requires PHP: 8.4
+Requires PHP: 8.1
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -12,7 +12,9 @@ Audit form notifications, manage shared recipients and preview address changes a
 
 == Description ==
 
-Independent add-on requiring [Gravity Forms](https://www.gravityforms.com/) 3.1.0.3 or later, a separate commercial plugin. No additional account or license is needed for this add-on.
+Independent add-on requiring [Gravity Forms](https://www.gravityforms.com/) 3.0.2.6 or later, a separate commercial plugin. No additional account or license is needed for this add-on.
+
+The Plugins screen reports compatibility problems. The manager dashboard links to configuration errors in the current batch. It does not monitor delivery.
 
 Use Forms > Notification Manager to inspect destinations, review a CSV export, preview test messages or investigate broken field references. Link individual static To addresses to a shared recipient. Preview exact address or domain replacements before applying selected changes.
 
@@ -48,6 +50,11 @@ The site accepted the message for transport. Delivery is unverified. Some custom
 6. Health Check findings with severity, location and links to the native editor.
 7. Settings for undo retention, CSV export, uninstall cleanup and support.
 8. Plain text test preview with one synthetic recipient before sending.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+Initial release. Install and activate Gravity Forms 3.0.2.6 or later before using Notification Manager.
 
 == Changelog ==
 

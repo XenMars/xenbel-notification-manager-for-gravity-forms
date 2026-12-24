@@ -35,7 +35,7 @@ function native_link( $id, $nid = '' ) {
 			),
 			admin_url( 'admin.php' )
 		),
-		__( 'Native editor', 'xenbel-notification-manager-for-gravity-forms' )
+		__( 'Native editor', 'notification-manager-for-gravity-forms' )
 	);
 }
 function hidden( $name, $value ) {
@@ -111,11 +111,11 @@ function overview( $forms, $d ) {
 			$type = kind( $n );
 			$to   = 'routing' === $type ? implode( ', ', array_filter( array_column( routes( $n ), 'email' ), 'is_string' ) ) : ( $n['to'] ?? '' );
 			if ( $person ) {
-				$type = __( 'Managed', 'xenbel-notification-manager-for-gravity-forms' ) . ' ' . ( $d['people'][ $person ]['name'] ?? '?' ) . ( ( $d['people'][ $person ]['email'] ?? null ) !== $to || 'email' !== kind( $n ) ? ' — ' . __( 'Conflict', 'xenbel-notification-manager-for-gravity-forms' ) : '' );
+				$type = __( 'Managed', 'notification-manager-for-gravity-forms' ) . ' ' . ( $d['people'][ $person ]['name'] ?? '?' ) . ( ( $d['people'][ $person ]['email'] ?? null ) !== $to || 'email' !== kind( $n ) ? ' — ' . __( 'Conflict', 'notification-manager-for-gravity-forms' ) : '' );
 			} elseif ( 'email' === $type && is_string( $to ) && str_contains( $to, '{' ) ) {
-				$type = __( 'Merge tag', 'xenbel-notification-manager-for-gravity-forms' );
+				$type = __( 'Merge tag', 'notification-manager-for-gravity-forms' );
 			}
-			$row = array( $f['title'] . ' #' . $fid, $n['name'] . ' #' . $id, $n['event'] ?? '', active( $n ) ? __( 'Enabled', 'xenbel-notification-manager-for-gravity-forms' ) : __( 'Disabled', 'xenbel-notification-manager-for-gravity-forms' ), $type, $to, ( $n['fromName'] ?? '' ) . ' ' . ( $n['from'] ?? '' ), $n['replyTo'] ?? '', $n['cc'] ?? '', $n['bcc'] ?? '', $n['subject'] ?? '' );
+			$row = array( $f['title'] . ' #' . $fid, $n['name'] . ' #' . $id, $n['event'] ?? '', active( $n ) ? __( 'Enabled', 'notification-manager-for-gravity-forms' ) : __( 'Disabled', 'notification-manager-for-gravity-forms' ), $type, $to, ( $n['fromName'] ?? '' ) . ' ' . ( $n['from'] ?? '' ), $n['replyTo'] ?? '', $n['cc'] ?? '', $n['bcc'] ?? '', $n['subject'] ?? '' );
 			$row = array_map( fn( $v )=>is_scalar( $v ) ? (string) $v : '', $row );
 			if ( false !== stripos( implode( ' ', $row ), query_value( 'q' ) ) ) {
 				$rows[ $key ] = array( $row, $n );
@@ -128,7 +128,7 @@ function overview( $forms, $d ) {
 	return $rows;
 }
 function columns() {
-	return array( __( 'Form', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Notification', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Event', 'xenbel-notification-manager-for-gravity-forms' ), __( 'State', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Destination', 'xenbel-notification-manager-for-gravity-forms' ), __( 'To', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Sender', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Reply-To', 'xenbel-notification-manager-for-gravity-forms' ), __( 'CC', 'xenbel-notification-manager-for-gravity-forms' ), __( 'BCC', 'xenbel-notification-manager-for-gravity-forms' ), __( 'Subject', 'xenbel-notification-manager-for-gravity-forms' ) );
+	return array( __( 'Form', 'notification-manager-for-gravity-forms' ), __( 'Notification', 'notification-manager-for-gravity-forms' ), __( 'Event', 'notification-manager-for-gravity-forms' ), __( 'State', 'notification-manager-for-gravity-forms' ), __( 'Destination', 'notification-manager-for-gravity-forms' ), __( 'To', 'notification-manager-for-gravity-forms' ), __( 'Sender', 'notification-manager-for-gravity-forms' ), __( 'Reply-To', 'notification-manager-for-gravity-forms' ), __( 'CC', 'notification-manager-for-gravity-forms' ), __( 'BCC', 'notification-manager-for-gravity-forms' ), __( 'Subject', 'notification-manager-for-gravity-forms' ) );
 }
 function safe_cell( $value ) {
 	return preg_match( '/^[\s\x{FEFF}]*[=+\-@\t\r\n＝＋－＠]/u', $value ) ? "'" . $value : $value;
@@ -154,7 +154,7 @@ function state( &$set = null ) {
 }
 function dispatch() {
 	if ( ! allowed() ) {
-		wp_die( esc_html( __( 'Access denied.', 'xenbel-notification-manager-for-gravity-forms' ) ) );
+		wp_die( esc_html( __( 'Access denied.', 'notification-manager-for-gravity-forms' ) ) );
 	}
 	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 		return;
@@ -178,6 +178,7 @@ function dispatch() {
 			if ( isset( $_POST[ $k ] ) ) {
 				ensure( is_array( $_POST[ $k ] ) && count( $_POST[ $k ] ) <= 300 );
 				foreach ( array_map( 'sanitize_text_field', wp_unslash( $_POST[ $k ] ) ) as $v ) {
+					ensure( '' !== $v );
 					$p[ $k ][] = $v;
 				}
 			}
@@ -208,7 +209,7 @@ function dispatch() {
 				),
 				false
 			);
-			$results[] = __( 'Settings saved.', 'xenbel-notification-manager-for-gravity-forms' );
+			$results[] = __( 'Settings saved.', 'notification-manager-for-gravity-forms' );
 		} elseif ( 'undo' === $op ) {
 			$saved = get_option( 'xenbel_nm_undo' );
 			ensure( $saved && $saved['until'] > time() );
@@ -226,7 +227,7 @@ function dispatch() {
 				unset( $d['people'][ $p['person'] ] );
 			}
 			ensure( update_option( 'xenbel_nm_directory', $d, false ) );
-			$results[] = __( 'Directory updated. Native addresses retained.', 'xenbel-notification-manager-for-gravity-forms' );
+			$results[] = __( 'Directory updated. Native addresses retained.', 'notification-manager-for-gravity-forms' );
 		} else {
 			if ( in_array( $op, array( 'bind', 'person' ), true ) ) {
 				permitted_directory();
@@ -262,11 +263,11 @@ function preview( $view ) {
 	$p    = $view['p'];
 	$op   = $p['op'];
 	unset( $p['op'] );
-	echo '<section class="xnm-preview"><h2>' . esc_html( __( 'Review before confirming', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</h2>';
+	echo '<section class="xnm-preview"><h2>' . esc_html( __( 'Review before confirming', 'notification-manager-for-gravity-forms' ) ) . '</h2>';
 	start( $op, $p );
 	wp_nonce_field( $view['nonce'], 'confirm', false );
 	if ( isset( $plan['mail'] ) ) {
-		echo '<pre>' . esc_html( implode( "\n", $plan['mail'] ) ) . '</pre><p>' . esc_html( __( 'Plain text with synthetic data. Remaining placeholders will be sent literally.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p>';
+		echo '<pre>' . esc_html( implode( "\n", $plan['mail'] ) ) . '</pre><p>' . esc_html( __( 'Plain text with synthetic data. Remaining placeholders will be sent literally.', 'notification-manager-for-gravity-forms' ) ) . '</p>';
 	} else {
 		if ( $plan['changes'] ) {
 			echo '<p>' . esc_html( ( $plan['d']['people'][ $p['person'] ]['email'] ?? '' ) . ' → ' . implode( ' / ', $plan['changes'] ) ) . '</p>';
@@ -279,14 +280,14 @@ function preview( $view ) {
 			echo '<strong>' . esc_html( $r[5] . ' #' . $r[0] . ' — ' . $r[1] ) . '</strong><br><del>' . esc_html( wp_json_encode( $r[2], JSON_UNESCAPED_UNICODE ) ) . '</del> → <ins>' . esc_html( wp_json_encode( $r[3], JSON_UNESCAPED_UNICODE ) ) . '</ins></p>';
 		}
 		if ( $plan['skip'] ) {
-			echo '<p>' . esc_html( __( 'Excluded managed, dynamic, unsafe or non-exact values', 'xenbel-notification-manager-for-gravity-forms' ) ) . ' ' . esc_html( implode( ', ', $plan['skip'] ) ) . '</p>';
+			echo '<p>' . esc_html( __( 'Excluded managed, dynamic, unsafe or non-exact values', 'notification-manager-for-gravity-forms' ) ) . ' ' . esc_html( implode( ', ', $plan['skip'] ) ) . '</p>';
 		}
 		if ( ! $plan['rows'] && ! $plan['changes'] ) {
-			echo '<p>' . esc_html( __( 'No changes.', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</p></form></section>';
+			echo '<p>' . esc_html( __( 'No changes.', 'notification-manager-for-gravity-forms' ) ) . '</p></form></section>';
 			return;
 		}
 	}
-	finish( 'test' === $op ? __( 'Confirm address and send test', 'xenbel-notification-manager-for-gravity-forms' ) : __( 'Confirm and apply', 'xenbel-notification-manager-for-gravity-forms' ) );
+	finish( 'test' === $op ? __( 'Confirm address and send test', 'notification-manager-for-gravity-forms' ) : __( 'Confirm and apply', 'notification-manager-for-gravity-forms' ) );
 	echo '</section>';
 }
 require_once __DIR__ . '/views.php';

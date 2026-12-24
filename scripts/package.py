@@ -7,7 +7,7 @@ import zipfile
 import datetime
 
 root = pathlib.Path(__file__).resolve().parents[1]
-slug = 'xenbel-notification-manager-for-gravity-forms'
+slug = 'notification-manager-for-gravity-forms'
 version = (root / 'VERSION').read_text().strip()
 target = sys.argv[1] if len(sys.argv) == 2 else version
 def semver(text):
@@ -17,10 +17,14 @@ def semver(text):
 if semver(target) < semver(version) or len(sys.argv) > 2:
     raise SystemExit('Invalid bump')
 main = slug + '.php'
+for key in ('Requires PHP', 'Requires at least'):
+    header = re.search(r'^ \* ' + key + r': (.+)$', (root / main).read_text(), re.M)
+    if not header or key + ': ' + header.group(1) not in (root / 'readme.txt').read_text().splitlines():
+        raise SystemExit('Inconsistent ' + key)
 changes = {}
 for name, markers in {
         main: [' * Version: {}\n', "const VERSION = '{}';"],
-        'readme.txt': ['Stable tag: {}\n', '= {} =\n'],
+        'readme.txt': ['Stable tag: {}\n', '== Changelog ==\n\n= {} =\n', '== Upgrade Notice ==\n\n= {} =\n'],
         'CHANGELOG.md': ['## [{}] - ']
 }.items():
     path = root / name
@@ -32,8 +36,8 @@ for name, markers in {
         if target != version:
             if name == 'CHANGELOG.md':
                 text = text.replace('## [Unreleased]', '## [Unreleased]\n\n## [' + target + '] - ' + datetime.date.today().isoformat())
-            elif marker.startswith('='):
-                text = text.replace(old, marker.format(target) + '\n' + old)
+            elif marker.startswith('== '):
+                text = text.replace(old, marker.format(target) + '\n= ' + version + ' =\n')
             else:
                 text = text.replace(old, marker.format(target))
     changes[path] = text

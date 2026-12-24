@@ -108,23 +108,23 @@ function audit( $f, $d ) {
 		$key   = $f['id'] . '/' . $id;
 		$level = active( $n ) && ! empty( $f['is_active'] ) ? 'error' : 'info';
 		if ( ( is_string( $n['to'] ?? null ) && str_contains( $n['to'], '{recipient:' ) ) || ! in_array( $type, array( 'field', 'email', 'routing' ), true ) || ( ! empty( $n['service'] ) && 0 !== strcasecmp( 'WordPress', (string) $n['service'] ) ) ) {
-			$out[] = array( $id, 'info', __( 'Review custom delivery logic.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			$out[] = array( $id, 'info', __( 'Review custom delivery logic.', 'notification-manager-for-gravity-forms' ) );
 		}
 		if ( 'field' === $type && ! in_array( (string) ( $n['to'] ?? '' ), $ids, true ) ) {
-			$out[] = array( $id, $level, __( 'Missing destination field.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			$out[] = array( $id, $level, __( 'Missing destination field.', 'notification-manager-for-gravity-forms' ) );
 		}
 		if ( 'routing' === $type ) {
 			if ( ! routes( $n ) ) {
-				$out[] = array( $id, $level, __( 'Missing routes.', 'xenbel-notification-manager-for-gravity-forms' ) );
+				$out[] = array( $id, $level, __( 'Missing routes.', 'notification-manager-for-gravity-forms' ) );
 			}
 			foreach ( routes( $n ) as $rule ) {
 				if ( ! in_array( (string) ( $rule['fieldId'] ?? '' ), $ids, true ) ) {
-					$out[] = array( $id, 'warning', __( 'Review routing field.', 'xenbel-notification-manager-for-gravity-forms' ) );
+					$out[] = array( $id, 'warning', __( 'Review routing field.', 'notification-manager-for-gravity-forms' ) );
 				}
 			}
 		}
 		if ( isset( $d['links'][ $key ] ) && ( 'email' !== $type || ( $d['people'][ $d['links'][ $key ] ]['email'] ?? null ) !== ( $n['to'] ?? '' ) ) ) {
-			$out[] = array( $id, $level, __( 'Linked destination changed or recipient missing.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			$out[] = array( $id, $level, __( 'Linked destination changed or recipient missing.', 'notification-manager-for-gravity-forms' ) );
 		}
 		$seen = array();
 		foreach ( fields( $n ) as $k => $v ) {
@@ -132,7 +132,7 @@ function audit( $f, $d ) {
 				continue;
 			}
 			if ( '' === trim( $v ) && ( 'to' === $k || str_starts_with( $k, 'route' ) ) ) {
-				$out[] = array( $id, $level, $k . ' — ' . __( 'Missing destination.', 'xenbel-notification-manager-for-gravity-forms' ) );
+				$out[] = array( $id, $level, $k . ' — ' . __( 'Missing destination.', 'notification-manager-for-gravity-forms' ) );
 			}
 			if ( '' === trim( $v ) ) {
 				continue;
@@ -141,23 +141,23 @@ function audit( $f, $d ) {
 				$a = strtolower( trim( $a ) );
 				if ( preg_match( '/\{[^{}]+\}/', $a ) ) {
 					if ( preg_match( '/:(\d+)(?:[.:}])/', $a, $m ) && ! in_array( $m[1], $ids, true ) ) {
-						$out[] = array( $id, 'warning', $k . ' — ' . __( 'Check merge field reference.', 'xenbel-notification-manager-for-gravity-forms' ) );
+						$out[] = array( $id, 'warning', $k . ' — ' . __( 'Check merge field reference.', 'notification-manager-for-gravity-forms' ) );
 					}
 					continue;
 				}
 				if ( ! email( $a ) ) {
-					$out[] = array( $id, $level, $k . ' — ' . __( 'Invalid literal address.', 'xenbel-notification-manager-for-gravity-forms' ) );
+					$out[] = array( $id, $level, $k . ' — ' . __( 'Invalid literal address.', 'notification-manager-for-gravity-forms' ) );
 					continue;
 				}
 				if ( preg_match( '/@(dev|stage|staging|test)\.|\.(test|invalid|local)$/', $a ) ) {
-					$out[] = array( $id, 'warning', $k . ' — ' . __( 'Possible staging destination.', 'xenbel-notification-manager-for-gravity-forms' ) );
+					$out[] = array( $id, 'warning', $k . ' — ' . __( 'Possible staging destination.', 'notification-manager-for-gravity-forms' ) );
 				}
 				if ( 'from' === $k && wp_parse_url( home_url(), PHP_URL_HOST ) !== explode( '@', $a )[1] ) {
-					$out[] = array( $id, 'info', __( 'External sender domain. Check authentication.', 'xenbel-notification-manager-for-gravity-forms' ) );
+					$out[] = array( $id, 'info', __( 'External sender domain. Check authentication.', 'notification-manager-for-gravity-forms' ) );
 				}
 				if ( in_array( $k, array( 'to', 'cc', 'bcc' ), true ) ) {
 					if ( isset( $seen[ $a ] ) ) {
-						$out[] = array( $id, 'warning', $k . ' — ' . __( 'Repeated delivery address.', 'xenbel-notification-manager-for-gravity-forms' ) );
+						$out[] = array( $id, 'warning', $k . ' — ' . __( 'Repeated delivery address.', 'notification-manager-for-gravity-forms' ) );
 					}
 					$seen[ $a ] = true;
 				}
@@ -165,12 +165,12 @@ function audit( $f, $d ) {
 		}
 	}
 	if ( ! $any ) {
-		$out[] = array( '', empty( $f['is_active'] ) ? 'info' : 'warning', __( 'No enabled notifications.', 'xenbel-notification-manager-for-gravity-forms' ) );
+		$out[] = array( '', empty( $f['is_active'] ) ? 'info' : 'warning', __( 'No enabled notifications.', 'notification-manager-for-gravity-forms' ) );
 	}
 	foreach ( $d['links'] as $key => $person ) {
 		list($fid, $nid) = explode( '/', $key );
 		if ( (int) $fid === (int) $f['id'] && ! isset( $f['notifications'][ $nid ] ) ) {
-			$out[] = array( '', 'warning', __( 'Linked notification missing.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			$out[] = array( '', 'warning', __( 'Linked notification missing.', 'notification-manager-for-gravity-forms' ) );
 		}
 	}
 	return $out;

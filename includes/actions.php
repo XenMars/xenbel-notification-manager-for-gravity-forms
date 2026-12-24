@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 function ensure( $ok ) {
 	if ( ! $ok ) {
-		throw new \RuntimeException( esc_html__( 'Invalid selection, missing access or changed data. Refresh and preview again.', 'xenbel-notification-manager-for-gravity-forms' ) );
+		throw new \RuntimeException( esc_html__( 'Invalid selection, missing access or changed data. Refresh and preview again.', 'notification-manager-for-gravity-forms' ) );
 	}
 }
 
@@ -174,7 +174,7 @@ function commit_rows( $rows, $undo = false ) {
 			$now                              = 'isActive' === $k ? ( $n[ $k ] ?? null ) : ( fields( $n ?? array() )[ $k ] ?? null );
 			$label                            = $key . ' ' . $k;
 			if ( ! $n || (string) ( $n['id'] ?? '' ) !== $nid || ( $undo ? ( $now !== $new || ( str_starts_with( $k, 'route' ) && digest( $n['routing'][ (int) substr( $k, 5 ) ] ?? null ) !== ( $row[6] ?? null ) ) || ( 'to' === $k && ( $d['links'][ $key ] ?? '' ) !== ( $row[5] ?? '' ) ) ) : digest( $n ) !== $hash ) ) {
-				$results[] = $label . ' — ' . __( 'Conflict or missing access', 'xenbel-notification-manager-for-gravity-forms' );
+				$results[] = $label . ' — ' . __( 'Conflict or missing access', 'notification-manager-for-gravity-forms' );
 				continue;
 			}
 			modify( $list[ $nid ], $k, $undo ? $old : $new );
@@ -197,7 +197,7 @@ function commit_rows( $rows, $undo = false ) {
 			$ok = false;
 		}
 		foreach ( $pending as $item ) {
-			$results[] = $item[0] . ' ' . $item[1] . ' — ' . ( $ok ? __( 'Saved', 'xenbel-notification-manager-for-gravity-forms' ) : __( 'Write failed. Verify and use Undo.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			$results[] = $item[0] . ' ' . $item[1] . ' — ' . ( $ok ? __( 'Saved', 'notification-manager-for-gravity-forms' ) : __( 'Write failed. Verify and use Undo.', 'notification-manager-for-gravity-forms' ) );
 			if ( $ok ) {
 				$done[] = $item;
 			}
@@ -215,9 +215,10 @@ function commit_rows( $rows, $undo = false ) {
 function apply_plan( $p, $plan ) {
 	if ( isset( $plan['mail'] ) ) {
 		if ( has_action( 'phpmailer_init' ) || has_filter( 'wp_mail_content_type' ) || ( has_filter( 'pre_wp_mail' ) && 'local' !== wp_get_environment_type() ) ) {
-			return array( __( 'Mail customization detected. Cannot guarantee isolation.', 'xenbel-notification-manager-for-gravity-forms' ) );
+			return array( __( 'Mail customization detected. Cannot guarantee isolation.', 'notification-manager-for-gravity-forms' ) );
 		}
-		$isolate = static function () use ( $plan ) {
+		$isolate = static function () use ( $plan, &$isolate ) {
+			remove_filter( 'wp_mail', $isolate, PHP_INT_MAX );
 			list($to, $subject, $message) = $plan['mail'];
 			return compact( 'to', 'subject', 'message' ) + array(
 				'headers'     => array(),
@@ -231,7 +232,7 @@ function apply_plan( $p, $plan ) {
 		} finally {
 			remove_filter( 'wp_mail', $isolate, PHP_INT_MAX );
 		}
-		return array( $sent ? __( 'Handed to mail transport. Delivery unconfirmed.', 'xenbel-notification-manager-for-gravity-forms' ) : __( 'Handoff failed.', 'xenbel-notification-manager-for-gravity-forms' ) );
+		return array( $sent ? __( 'Handed to mail transport. Delivery unconfirmed.', 'notification-manager-for-gravity-forms' ) : __( 'Handoff failed.', 'notification-manager-for-gravity-forms' ) );
 	}
 	$rows = $plan['rows'];
 	$d    = $plan['d'];
@@ -254,12 +255,12 @@ function apply_plan( $p, $plan ) {
 		ensure( directory() === $prior );
 		update_option( 'xenbel_nm_directory', $d, false );
 		ensure( directory() === $d );
-		$results[] = __( 'Directory saved.', 'xenbel-notification-manager-for-gravity-forms' );
+		$results[] = __( 'Directory saved.', 'notification-manager-for-gravity-forms' );
 		if ( $rows ) {
 			snapshot( array() );
 		}
 	} elseif ( ! $ok ) {
-		$results[] = __( 'Incomplete batch. Review results before retrying.', 'xenbel-notification-manager-for-gravity-forms' );
+		$results[] = __( 'Incomplete batch. Review results before retrying.', 'notification-manager-for-gravity-forms' );
 	}
 	return $results;
 }

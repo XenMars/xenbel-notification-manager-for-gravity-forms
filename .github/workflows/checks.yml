@@ -7,6 +7,23 @@ on:
 permissions:
   contents: read
 jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring
+          coverage: none
+      - run: |
+          for file in *.php includes/*.php tests/*.php; do php -l "$file"; done
+          php tests/mock.php
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -47,7 +64,7 @@ jobs:
           wp core install --url=http://localhost --title=Lab --admin_user=reviewer --admin_email=lab@example.test --admin_password="$(openssl rand -hex 24)" --skip-email
           wp plugin install plugin-check --version=2.2.0 --activate
           wp plugin install "$GITHUB_WORKSPACE"/dist/*.zip --activate
-          slug=xenbel-notification-manager-for-gravity-forms
+          slug=notification-manager-for-gravity-forms
           wp plugin check "$slug"
           wp plugin check "$slug" --require=wp-content/plugins/plugin-check/cli.php
           wp plugin deactivate "$slug"
