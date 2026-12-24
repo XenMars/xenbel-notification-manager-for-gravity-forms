@@ -38,3 +38,7 @@ Run again after changes. Errors identify likely broken active destinations. Warn
 Settings can disable export, choose 1, 24 (default) or 72 hours for new snapshots and opt into directory deletion on uninstall. By default recipients and settings survive removal. Recovery values expire logically at the deadline and WP-Cron removes them at the next run. Ensure cron runs. Deactivation cancels cleanup and clears recovery data immediately. Native addresses remain usable. Reactivation reads retained links and flags drift. No entries or native notifications are deleted.
 
 If the menu is missing check dependency versions and permissions. If a request was interrupted, allow up to ten minutes for the write lock to expire. Review configuration with a site administrator before retrying.
+
+### Support
+
+Under Settings → Support, use [Contact the developer](https://xenbel.com/contact/) for questions or [GitHub Issues](https://github.com/XenMars/xenbel-notification-manager-for-gravity-forms/issues) for public bug reports. Include versions and synthetic steps. Exclude credentials, entries and real recipient addresses. Report security concerns [privately](../SECURITY.md).

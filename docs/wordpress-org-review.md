@@ -51,3 +51,7 @@ The [support matrix](development.md) lists actual environments. Local WP_DEBUG e
 Confirm access to the WordPress.org contact mailbox. Review name and notices, repeat checks after any edits and confirm release evidence. Check third-party permissions and mail integrations on any target site. Older versions, full assistive technology testing, multisite, a previous stable upgrade and delivery to an external mailbox are outside the verified matrix. No production testing. The protected release requires the tested SHA and repository owner review.
 
 After separate authorization sign into the submission page, upload the reviewed installable ZIP, disclose the separate Gravity Forms dependency and explain the isolated test workflow. Keep the contact mailbox monitored. Wait for approval and the assigned slug before following the separate SVN procedure.
+
+## Admin interface update
+
+See the [Gravity Forms community review](gravity-forms-review.md) for the current interface, submission image sizes and support links. Settings contains two optional links. Neither sends form data or adds content to public pages. Existing screenshots are pending owner review of the new styles.

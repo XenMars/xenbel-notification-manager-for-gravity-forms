@@ -64,7 +64,7 @@ add_action(
 			'admin_enqueue_scripts',
 			function ( $hook ) use ( $page ) {
 				if ( $hook === $page ) {
-					wp_enqueue_style( 'xnm-manager', plugins_url( 'admin.css', __FILE__ ), array(), VERSION );
+					wp_enqueue_style( 'xnm-manager', plugins_url( 'admin.css', __FILE__ ), array(), VERSION . '-' . filemtime( __DIR__ . '/admin.css' ) );
 				}
 			}
 		);

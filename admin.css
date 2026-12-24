@@ -1,19 +1,191 @@
-.xnm section,.xnm fieldset {padding:16px;margin:16px 0;background:white;border:1px solid #c3c4c7}
-.xnm section>a,.xnm label {display:inline-block;margin:6px 14px 6px 0}
-.xnm section>a {font-size:15px}
-.xnm form,.xnm nav {margin-bottom:14px}
-.xnm .xnm-scroll {overflow:auto}
-.xnm table {min-width:1260px}
-.xnm td,.xnm section {overflow-wrap:anywhere}
-.xnm td:first-child {min-width:145px}
-.xnm details[open] {width:245px}
-.xnm summary {cursor:pointer;color:#135e96;text-decoration:underline}
-.xnm pre {white-space:pre-wrap}
-.xnm del {color:#8a2424}
-.xnm ins {color:#146630}
-.xnm :focus-visible {outline:2px solid #135e96;outline-offset:2px}
-.xnm .xnm-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;border:0;background:transparent;padding:0}
-.xnm .xnm-overview a {background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;margin:0;padding:22px 14px;font-weight:600}
-.xnm .xnm-overview a:nth-child(5) {border-left-color:#b32d2e}
-.xnm .xnm-overview a:nth-child(6) {border-left-color:#996800}
-.xnm fieldset legend {font-weight:600;background:white;padding:4px 8px}
+/* Local styles for the manager only. Use Inter when the host provides it. */
+.wrap.xnm {
+	--xnm-ink: #242748;
+	--xnm-muted: #5b5e80;
+	--xnm-line: #d5d7e9;
+	--xnm-tint: #f6f9fc;
+	--xnm-accent: #3977a1;
+	--xnm-link: #245d86;
+	--xnm-space: clamp(16px, 2vw, 28px);
+	font: 400 14px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	color: var(--xnm-ink);
+	margin-block: 24px 48px;
+	overflow-wrap: anywhere;
+}
+.xnm *, .xnm *::before, .xnm *::after { box-sizing: border-box; }
+.xnm h1 { color: inherit; line-height: 1.35; font-family: inherit; font-size: 24px; font-weight: 600; padding: 0 0 16px; }
+.xnm h2, .xnm legend { color: var(--xnm-ink); font-size: 15px; font-weight: 600; margin: 0; }
+.xnm p { color: var(--xnm-muted); font-size: inherit; line-height: 1.6; }
+.xnm a, .xnm summary { color: var(--xnm-link); text-underline-offset: 3px; }
+.xnm a:hover, .xnm summary:hover { color: #0f3d6c; text-decoration: underline; }
+.xnm .xnm-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: clamp(16px, 2.2vw, 36px);
+	margin-bottom: 22px;
+	border-bottom: 1px solid var(--xnm-line);
+}
+.xnm-tabs a {
+	padding: 12px 2px;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--xnm-muted);
+	border-bottom: 3px solid transparent;
+}
+.xnm-tabs a[aria-current], .xnm-tabs a:hover {
+	color: var(--xnm-link);
+	border-color: var(--xnm-accent);
+	text-decoration: none;
+}
+.xnm section, .xnm .xnm-scroll, .xnm > :is(.xnm-settings, .xnm-replace, .xnm-filters) {
+	margin-block: 18px;
+	background: #fff;
+	border: 1px solid #e3e6ef;
+	border-radius: 4px;
+	box-shadow: 0 1px 4px rgb(18 25 97 / 8%);
+	padding: var(--xnm-space);
+	min-width: 0;
+}
+.xnm section > h2 {
+	margin: calc(-1 * var(--xnm-space)) calc(-1 * var(--xnm-space)) 20px;
+	padding: 16px var(--xnm-space);
+	border-bottom: 1px solid #ecedf8;
+}
+.xnm .xnm-metrics { display: flex; flex-wrap: wrap; gap: 12px 0; }
+.xnm .xnm-metric {
+	flex: 1 1 145px;
+	display: grid;
+	gap: 6px;
+	padding: 8px 16px;
+	color: var(--xnm-muted);
+	text-decoration: none;
+	border-inline-start: 1px solid #ecedf8;
+}
+.xnm .xnm-metric:first-child { border: 0; }
+.xnm .xnm-metric:hover { background: var(--xnm-tint); text-decoration: none; }
+.xnm-metric:hover span { text-decoration: underline; }
+.xnm-metric strong { color: var(--xnm-ink); font-size: 26px; font-weight: 600; line-height: 1.2; }
+.xnm .xnm-enabled, .xnm .xnm-enabled strong { color: #14673a; }
+.xnm .xnm-error, .xnm .xnm-error strong, .xnm del { color: #a6291c; }
+.xnm .xnm-warning, .xnm .xnm-warning strong { color: #854c00; }
+.xnm .xnm-info, .xnm .xnm-info strong { color: var(--xnm-link); }
+
+/* Keep form labels attached to their controls, including inline edits. */
+.xnm form, .xnm .xnm-tools, .xnm .xnm-usage, .xnm .xnm-support div, .xnm .xnm-pages {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: 16px;
+	min-width: 0;
+}
+.xnm form > label:not(.xnm-option) {
+	display: grid;
+	flex: 1 1 160px;
+	gap: 6px;
+	min-width: 0;
+	color: var(--xnm-ink);
+	font-size: 13px;
+	font-weight: 500;
+}
+.xnm :is(input[type=text], input[type=search], input[type=email], select) {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	margin: 0;
+	min-height: 40px;
+	padding-block: 7px;
+	padding-inline-start: 12px;
+	border: 1px solid #9092b2;
+	border-radius: 3px;
+	box-shadow: none;
+	color: var(--xnm-ink);
+	font: 400 14px/1.5 Inter, system-ui, sans-serif;
+}
+.xnm .button {
+	min-height: 40px;
+	height: auto;
+	padding: 9px 16px;
+	margin: 0;
+	border-radius: 3px;
+	background: var(--xnm-accent);
+	border: 1px solid var(--xnm-accent);
+	color: white;
+	box-shadow: none;
+	font: 500 14px/1.4 Inter, system-ui, sans-serif;
+	white-space: normal;
+}
+.xnm :is(.xnm-undo, .xnm-export, .xnm-unlink, .xnm-delete, details) .button {
+	background: white;
+	border-color: #bed8ed;
+	color: var(--xnm-link);
+}
+.xnm :is(.xnm-delete, .xnm-unlink) .button { color: #a6291c; border-color: #e5c3be; }
+.xnm form .button:is(:hover, :focus-visible) { background: var(--xnm-link); border-color: var(--xnm-link); color: white; }
+.xnm :is(.xnm-unlink, .xnm-delete) .button:hover { background: #a6291c; border-color: #a6291c; }
+.xnm :is(a, input, select, button, summary, [tabindex]):focus-visible {
+	outline: 2px solid #175cff;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+.xnm .xnm-tools { align-items: center; }
+.xnm #xnm-bulk { margin-inline-start: auto; }
+.xnm .xnm-person, .xnm .xnm-undo { margin-bottom: 16px; }
+.xnm .xnm-usage { align-items: center; margin-top: 12px; border-top: 1px solid #ecedf8; padding-top: 12px; }
+.xnm .xnm-usage form { margin-inline-start: auto; }
+.xnm fieldset { padding: 14px 0 0; min-width: 0; border: none; flex: 1 1 100%; }
+.xnm legend { padding: 0; }
+.xnm .xnm-option { display: inline-block; padding: 4px 16px 4px 0; }
+.xnm .xnm-settings { flex-direction: column; align-items: flex-start; }
+.xnm .xnm-settings > label:not(.xnm-option) { flex: none; }
+.xnm .xnm-preview :is(pre, p) { flex-basis: 100%; margin: 0; white-space: pre-wrap; min-width: 0; }
+.xnm .xnm-preview ins { color: #14673a; }
+.xnm p[role=status] { background: white; padding: 12px 16px; border-inline-start: 4px solid var(--xnm-accent); }
+
+/* Only the data grid scrolls horizontally. */
+.xnm .xnm-scroll { padding: 0; overflow: auto; }
+.xnm table.widefat { min-width: 1610px; border: 0; box-shadow: none; }
+.xnm .widefat :is(td, th) {
+	color: var(--xnm-ink);
+	padding: 14px 12px;
+	font: inherit;
+	font-size: 13px;
+	vertical-align: top;
+	border-bottom: 1px solid #ecedf8;
+}
+.xnm .widefat th { background: var(--xnm-tint); font-weight: 600; }
+.xnm .widefat tr > :first-child { min-width: 158px; }
+.xnm .widefat tr > :is(:nth-child(7), :nth-child(8), :last-child) { min-width: 175px; }
+.xnm .widefat tbody tr { background: white; }
+.xnm .widefat tbody tr:hover, .xnm .widefat tr:focus-within { background: var(--xnm-tint); }
+.xnm .widefat td:first-child > label { display: inline-block; margin-bottom: 6px; }
+.xnm details[open] { width: 245px; }
+.xnm details form { display: grid; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--xnm-line); }
+.xnm summary { cursor: pointer; font-weight: 500; padding-block: 6px; }
+.xnm .xnm-pages a { padding: 5px 10px; border-radius: 3px; }
+.xnm .xnm-pages a[aria-current] { color: white; background: var(--xnm-link); text-decoration: none; }
+.xnm .xnm-state { display: inline-block; padding: 3px 9px; font-size: 12px; font-weight: 600; background: #ecedf8; border-radius: 12px; }
+.xnm .xnm-state.xnm-enabled { background: #e3f5ea; }
+.xnm .xnm-state.xnm-error { background: #ffebe9; }
+.xnm .xnm-state.xnm-warning { background: #fff2d6; }
+.xnm .xnm-finding {
+	display: grid;
+	grid-template-columns: 110px minmax(150px, 1fr) 2fr auto;
+	gap: 14px;
+	align-items: center;
+	background: white;
+	border-bottom: 1px solid #ecedf8;
+	padding: 15px 18px;
+	margin: 0;
+}
+.xnm .xnm-finding .xnm-state { justify-self: start; }
+.xnm .xnm-finding strong { color: var(--xnm-ink); font-weight: 500; }
+
+@media (max-width: 782px) {
+	.xnm .xnm-finding { grid-template-columns: 1fr; gap: 6px; }
+	.xnm .xnm-tabs { column-gap: 14px; }
+	.xnm .xnm-metric { flex-basis: 50%; padding-inline: 8px; border: 0; }
+	.xnm #xnm-bulk, .xnm .xnm-usage form { margin-inline-start: 0; }
+	.xnm .button, .xnm form { max-width: 100%; }
+	.xnm form > label:not(.xnm-option) { flex-basis: 100%; }
+	.xnm .xnm-settings > label:not(.xnm-option) { flex-basis: auto; }
+}

@@ -42,7 +42,7 @@ function hidden( $name, $value ) {
 	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
 }
 function start( $op, $params = array() ) {
-	echo '<form method="post">';
+	echo '<form method="post" class="xnm-' . esc_attr( $op ) . '">';
 	hidden( 'xenbel_nm_nonce', wp_create_nonce( 'xenbel_nm_' . $op ) );
 	hidden( 'op', $op );
 	foreach ( $params as $key => $value ) {
@@ -69,7 +69,7 @@ function choose( $label, $name, $options, $current = '' ) {
 	echo '</select></label> ';
 }
 function check( $label, $name, $value, $on = false ) {
-	echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" ' . checked( $on, true, false ) . '>' . esc_html( $label ) . '</label> ';
+	echo '<label class="xnm-option"><input type="checkbox" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" ' . checked( $on, true, false ) . '>' . esc_html( $label ) . '</label> ';
 }
 function scope() {
 	$ids   = array_values( array_filter( \GFFormsModel::get_form_ids( null, false ), __NAMESPACE__ . '\allowed' ) );
@@ -262,7 +262,7 @@ function preview( $view ) {
 	$p    = $view['p'];
 	$op   = $p['op'];
 	unset( $p['op'] );
-	echo '<section><h2>' . esc_html( __( 'Review before confirming', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</h2>';
+	echo '<section class="xnm-preview"><h2>' . esc_html( __( 'Review before confirming', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</h2>';
 	start( $op, $p );
 	wp_nonce_field( $view['nonce'], 'confirm', false );
 	if ( isset( $plan['mail'] ) ) {
