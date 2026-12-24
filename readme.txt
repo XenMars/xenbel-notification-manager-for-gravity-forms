@@ -1,4 +1,5 @@
 === Xenbel Notification Manager for Gravity Forms ===
+Contributors: xenbelyaeva
 Tags: notifications, gravity forms, email, recipients
 Requires at least: 7.2
 Tested up to: 7.2
