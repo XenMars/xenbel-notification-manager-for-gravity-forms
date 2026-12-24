@@ -35,7 +35,7 @@ function plan( $p ) {
 	$keys    = array( $p['key'] ?? '' );
 	$changes = array();
 	if ( 'person' === $op ) {
-		ensure( ! $person || $record );
+		ensure( '' === $person || $record );
 		ensure( email( $p['email'] ) && '' !== $p['name'] );
 		$slug = $record['slug'] ?? sanitize_title( $p['slug'] );
 		ensure( $slug && ( $record || ! in_array( $slug, array_column( $d['people'], 'slug' ), true ) ) );
@@ -97,10 +97,12 @@ function plan( $p ) {
 				break;
 			case 'edit':
 				$k = $p['field'];
-				ensure( isset( $before[ $k ] ) && simple( $k, $before[ $k ] ) && simple( $k, $p['value'] ) && ( 'to' !== $k || ! $link ) );
+				ensure( ! str_starts_with( $k, 'route' ) && isset( $before[ $k ] ) && simple( $k, $before[ $k ] ) && simple( $k, $p['value'] ) && ( 'to' !== $k || ! $link ) );
 				$after[ $k ] = $p['value'];
 				break;
 			case 'replace':
+				if ( in_array( 'to', $p['fields'], true ) && 'email' !== kind( $n ) ) {
+					$skip[] = $key . ' ' . kind( $n ); }
 				foreach ( $before as $k => $v ) {
 					if ( ! in_array( str_starts_with( $k, 'route' ) ? 'routing' : $k, $p['fields'], true ) ) {
 						continue;
@@ -171,7 +173,7 @@ function commit_rows( $rows, $undo = false ) {
 			$n                                = $f['notifications'][ $nid ] ?? null;
 			$now                              = 'isActive' === $k ? ( $n[ $k ] ?? null ) : ( fields( $n ?? array() )[ $k ] ?? null );
 			$label                            = $key . ' ' . $k;
-			if ( ! $n || ( $undo ? ( $now !== $new || ( str_starts_with( $k, 'route' ) && digest( $n['routing'][ (int) substr( $k, 5 ) ] ?? null ) !== ( $row[6] ?? null ) ) || ( 'to' === $k && ( $d['links'][ $key ] ?? '' ) !== ( $row[5] ?? '' ) ) ) : digest( $n ) !== $hash ) ) {
+			if ( ! $n || (string) ( $n['id'] ?? '' ) !== $nid || ( $undo ? ( $now !== $new || ( str_starts_with( $k, 'route' ) && digest( $n['routing'][ (int) substr( $k, 5 ) ] ?? null ) !== ( $row[6] ?? null ) ) || ( 'to' === $k && ( $d['links'][ $key ] ?? '' ) !== ( $row[5] ?? '' ) ) ) : digest( $n ) !== $hash ) ) {
 				$results[] = $label . ' — ' . __( 'Conflict or missing access', 'xenbel-notification-manager-for-gravity-forms' );
 				continue;
 			}

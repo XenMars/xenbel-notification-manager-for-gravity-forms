@@ -36,13 +36,16 @@ function active( $n ) {
 function kind( $n ) {
 	return $n['toType'] ?? 'email';
 }
+function routes( $n ) {
+	return is_array( $n['routing'] ?? null ) ? array_filter( $n['routing'], 'is_array' ) : array();
+}
 function fields( $n ) {
 	$values = array_intersect_key( $n, array_flip( array( 'from', 'replyTo', 'cc', 'bcc', 'subject', 'message' ) ) );
 	if ( 'email' === kind( $n ) ) {
 		$values['to'] = $n['to'] ?? '';
 	}
 	if ( 'routing' === kind( $n ) ) {
-		foreach ( ( $n['routing'] ?? array() ) as $i => $rule ) {
+		foreach ( routes( $n ) as $i => $rule ) {
 			if ( is_int( $i ) ) {
 				$values[ 'route' . $i ] = $rule['email'] ?? '';
 			}
@@ -54,6 +57,8 @@ function simple( $key, $value ) {
 	if ( 'subject' === $key ) {
 		return ! preg_match( '/[\r\n{}<>]/', $value );
 	}
+	if ( 'from' === $key && ! email( $value ) ) {
+		return false; }
 	if ( 'message' === $key ) {
 		return false;
 	}
@@ -93,6 +98,8 @@ function audit( $f, $d ) {
 	$any = false;
 	$ids = array();
 	foreach ( $f['fields'] ?? array() as $field ) {
+		foreach ( $field->inputs ?? array() as $input ) {
+			$ids[] = (string) $input['id']; }
 		$ids[] = (string) $field->id;
 	}
 	foreach ( $f['notifications'] ?? array() as $id => $n ) {
@@ -100,17 +107,17 @@ function audit( $f, $d ) {
 		$type  = kind( $n );
 		$key   = $f['id'] . '/' . $id;
 		$level = active( $n ) && ! empty( $f['is_active'] ) ? 'error' : 'info';
-		if ( str_contains( (string) ( is_string( $n['to'] ?? null ) ? $n['to'] : '' ), '{recipient:' ) || ! in_array( $type, array( 'field', 'email', 'routing' ), true ) || ( ! empty( $n['service'] ) && 'WordPress' !== $n['service'] ) ) {
+		if ( ( is_string( $n['to'] ?? null ) && str_contains( $n['to'], '{recipient:' ) ) || ! in_array( $type, array( 'field', 'email', 'routing' ), true ) || ( ! empty( $n['service'] ) && 0 !== strcasecmp( 'WordPress', (string) $n['service'] ) ) ) {
 			$out[] = array( $id, 'info', __( 'Review custom delivery logic.', 'xenbel-notification-manager-for-gravity-forms' ) );
 		}
 		if ( 'field' === $type && ! in_array( (string) ( $n['to'] ?? '' ), $ids, true ) ) {
 			$out[] = array( $id, $level, __( 'Missing destination field.', 'xenbel-notification-manager-for-gravity-forms' ) );
 		}
 		if ( 'routing' === $type ) {
-			if ( empty( $n['routing'] ) ) {
+			if ( ! routes( $n ) ) {
 				$out[] = array( $id, $level, __( 'Missing routes.', 'xenbel-notification-manager-for-gravity-forms' ) );
 			}
-			foreach ( $n['routing'] ?? array() as $rule ) {
+			foreach ( routes( $n ) as $rule ) {
 				if ( ! in_array( (string) ( $rule['fieldId'] ?? '' ), $ids, true ) ) {
 					$out[] = array( $id, 'warning', __( 'Review routing field.', 'xenbel-notification-manager-for-gravity-forms' ) );
 				}
@@ -132,7 +139,7 @@ function audit( $f, $d ) {
 			}
 			foreach ( explode( ',', $v ) as $a ) {
 				$a = strtolower( trim( $a ) );
-				if ( str_contains( $a, '{' ) ) {
+				if ( preg_match( '/\{[^{}]+\}/', $a ) ) {
 					if ( preg_match( '/:(\d+)(?:[.:}])/', $a, $m ) && ! in_array( $m[1], $ids, true ) ) {
 						$out[] = array( $id, 'warning', $k . ' — ' . __( 'Check merge field reference.', 'xenbel-notification-manager-for-gravity-forms' ) );
 					}

@@ -77,11 +77,16 @@ function scope() {
 	$forms = array_filter( array_map( __NAMESPACE__ . '\form', array_slice( $ids, ( $page - 1 ) * 50, 50 ) ) );
 	return array( $forms, $page, ceil( count( $ids ) / 50 ) );
 }
+function can_view_directory( $d ) {
+	foreach ( $d['links'] as $key => $person ) {
+		if ( ! allowed( (int) $key ) ) {
+			return false; }
+	}
+	return true;
+}
 function permitted_directory() {
 	$d = directory();
-	foreach ( $d['links'] as $key => $person ) {
-		ensure( allowed( (int) $key ) );
-	}
+	ensure( can_view_directory( $d ) );
 	return $d;
 }
 function overview( $forms, $d ) {
@@ -104,7 +109,7 @@ function overview( $forms, $d ) {
 				continue;
 			}
 			$type = kind( $n );
-			$to   = 'routing' === $type ? implode( ', ', array_column( $n['routing'] ?? array(), 'email' ) ) : ( $n['to'] ?? '' );
+			$to   = 'routing' === $type ? implode( ', ', array_filter( array_column( routes( $n ), 'email' ), 'is_string' ) ) : ( $n['to'] ?? '' );
 			if ( $person ) {
 				$type = __( 'Managed', 'xenbel-notification-manager-for-gravity-forms' ) . ' ' . ( $d['people'][ $person ]['name'] ?? '?' ) . ( ( $d['people'][ $person ]['email'] ?? null ) !== $to || 'email' !== kind( $n ) ? ' — ' . __( 'Conflict', 'xenbel-notification-manager-for-gravity-forms' ) : '' );
 			} elseif ( 'email' === $type && is_string( $to ) && str_contains( $to, '{' ) ) {
@@ -161,8 +166,11 @@ function dispatch() {
 		$p = compact( 'op' );
 		foreach ( array( 'person', 'email', 'slug', 'name', 'key', 'value', 'field', 'state', 'mode', 'old', 'new', 'hours', 'remove' ) as $k ) {
 			ensure( ! isset( $_POST[ $k ] ) || is_string( $_POST[ $k ] ) );
+			if ( isset( $_POST[ $k ] ) ) {
+				ensure( false === strpbrk( sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) ), "\r\n" ) );
+			}
 			$raw = isset( $_POST[ $k ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $k ] ) ) : '';
-			ensure( ! preg_match( '/[\r\n]/', $raw ) );
+
 			$p[ $k ] = sanitize_text_field( $raw );
 		}
 		foreach ( array( 'keys', 'forms', 'fields', 'chosen' ) as $k ) {
@@ -178,7 +186,10 @@ function dispatch() {
 		unset( $p['chosen'] );
 		if ( 'export' === $op ) {
 			ensure( empty( get_option( 'xenbel_nm_settings' )['noexport'] ) );
-			export_rows( overview( scope()[0], directory() ) );
+			$directory = directory();
+			if ( ! can_view_directory( $directory ) ) {
+				$directory['people'] = array(); }
+			export_rows( overview( scope()[0], $directory ) );
 		}
 		if ( (int) get_option( 'xenbel_nm_busy', 0 ) < time() - 600 && get_option( 'xenbel_nm_busy' ) ) {
 			delete_option( 'xenbel_nm_busy' );

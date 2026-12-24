@@ -88,7 +88,7 @@ function notifications( $forms, $d, $names, $batch ) {
 			input( $k, 'value', $v );
 			finish( __( 'Preview edit', 'xenbel-notification-manager-for-gravity-forms' ) );
 		}
-		if ( isset( $d['links'][ $key ] ) ) {
+		if ( isset( $d['links'][ $key ] ) && can_view_directory( $d ) ) {
 			start( 'unlink', $params + array( 'person' => $d['links'][ $key ] ) );
 			finish( __( 'Unlink and retain address', 'xenbel-notification-manager-for-gravity-forms' ) );
 		} elseif ( 'email' === kind( $n ) && email( $n['to'] ?? '' ) && $d['people'] ) {
@@ -224,6 +224,8 @@ function screen() {
 		$names[ $f['id'] ] = $f['title'] . ' #' . $f['id'];
 	}
 	$d = directory();
+	if ( ! can_view_directory( $d ) ) {
+		$d['people'] = array(); }
 	echo '<div class="wrap xnm"><h1>' . esc_html( __( 'Notification Manager', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</h1><nav class="nav-tab-wrapper">';
 	foreach ( $tabs as $slug => $title ) {
 		echo '<a class="nav-tab ' . esc_attr( $slug === $tab ? 'nav-tab-active' : '' ) . '" ' . ( $slug === $tab ? 'aria-current="page"' : '' ) . ' href="' . esc_url( url( $slug, array( 'batch' => $batch ) ) ) . '">' . esc_html( $title ) . '</a>';

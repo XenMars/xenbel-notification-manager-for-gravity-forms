@@ -13,7 +13,7 @@ function get_option($key,$fallback){return $fallback;}
 class GFAPI{
 	public static function get_form($id){
 		return array('id'=>$id,'title'=>'Lab','is_active'=>1,'notifications'=>array(
-			'a'=>array('id'=>'a','name'=>'Team','to'=>'a@example.org','subject'=>'{tag:a@example.org}','vendor'=>true),
+			'a'=>array('id'=>'a','name'=>'Team','to'=>'a@example.org','subject'=>'{tag:a@example.org}','service'=>'wordpress','vendor'=>true),
 			'b'=>array('id'=>'b','name'=>'Field','toType'=>'field','to'=>'9'),
 		));
 	}
