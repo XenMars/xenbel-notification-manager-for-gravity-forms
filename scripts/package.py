@@ -1,0 +1,62 @@
+"""Build reproducible WordPress packages with Python 3."""
+import hashlib
+import pathlib
+import re
+import sys
+import zipfile
+import datetime
+
+root = pathlib.Path(__file__).resolve().parents[1]
+slug = 'xenbel-notification-manager-for-gravity-forms'
+version = (root / 'VERSION').read_text().strip()
+target = sys.argv[1] if len(sys.argv) == 2 else version
+def semver(text):
+    if not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', text):
+        raise SystemExit('Expected numeric SemVer')
+    return tuple(map(int, text.split('.')))
+if semver(target) < semver(version) or len(sys.argv) > 2:
+    raise SystemExit('Invalid bump')
+main = slug + '.php'
+changes = {}
+for name, markers in {
+        main: [' * Version: {}\n', "const VERSION = '{}';"],
+        'readme.txt': ['Stable tag: {}\n', '= {} =\n'],
+        'CHANGELOG.md': ['## [{}] - ']
+}.items():
+    path = root / name
+    text = path.read_text()
+    for marker in markers:
+        old = marker.format(version)
+        if text.count(old) != 1:
+            raise SystemExit('Version mismatch in ' + name)
+        if target != version:
+            if name == 'CHANGELOG.md':
+                text = text.replace('## [Unreleased]', '## [Unreleased]\n\n## [' + target + '] - ' + datetime.date.today().isoformat())
+            elif marker.startswith('='):
+                text = text.replace(old, marker.format(target) + '\n' + old)
+            else:
+                text = text.replace(old, marker.format(target))
+    changes[path] = text
+if target != version:
+    for path, text in changes.items():
+        path.write_text(text)
+    (root / 'VERSION').write_text(target+'\n')
+    sys.exit(0)
+files = [main, 'LICENSE', 'readme.txt', 'uninstall.php', 'admin.css'] + [
+    'includes/'+name+'.php' for name in ('actions','model','screen','views')]
+dist = root / 'dist'
+dist.mkdir(exist_ok=True)
+output = dist / (slug + '-' + version + '.zip')
+with zipfile.ZipFile(output, 'w') as package:
+    for name in sorted(files):
+        path = root / name
+        if not path.resolve().is_relative_to(root):
+            raise SystemExit('Unsafe input')
+        info = zipfile.ZipInfo(slug + '/' + name)
+        info.external_attr = 0o100644 << 16
+        package.writestr(info, path.read_bytes(), zipfile.ZIP_DEFLATED)
+if output.stat().st_size >= 10_000_000:
+    raise SystemExit('Package too large')
+checksum = hashlib.sha256(output.read_bytes()).hexdigest() + '  ' + output.name
+output.with_suffix('.zip.sha256').write_text(checksum+'\n')
+print(checksum)
