@@ -55,7 +55,7 @@ function notifications( $forms, $d, $names, $batch ) {
 	}
 	if ( empty( get_option( 'xenbel_nm_settings' )['noexport'] ) ) {
 		start( 'export' );
-		finish( __( 'Export filtered CSV', 'xenbel-notification-manager-for-gravity-forms' ) );
+		finish( __( 'Export filtered CSV', 'xenbel-notification-manager-for-gravity-forms' ), true );
 	}
 	$page = max( 1, (int) query_value( 'pg', 1 ) );
 	echo '<form id="xnm-bulk" method="post">';
@@ -70,8 +70,9 @@ function notifications( $forms, $d, $names, $batch ) {
 		)
 	);
 	finish( __( 'Preview status changes', 'xenbel-notification-manager-for-gravity-forms' ) );
-	echo '</div><div class="xnm-scroll" tabindex="0" role="region" aria-label="' . esc_attr( __( 'Notification list', 'xenbel-notification-manager-for-gravity-forms' ) ) . '"><table class="widefat striped"><thead><tr>';
-	foreach ( array_merge( array( __( 'Actions', 'xenbel-notification-manager-for-gravity-forms' ) ), columns() ) as $head ) {
+	echo '</div><div class="xnm-scroll" tabindex="0" role="region" aria-label="' . esc_attr( __( 'Notification list', 'xenbel-notification-manager-for-gravity-forms' ) ) . '"><table class="widefat xnm-list"><thead><tr>';
+	$headers = columns();
+	foreach ( array( __( 'Actions', 'xenbel-notification-manager-for-gravity-forms' ), $headers[0], $headers[1], $headers[4], $headers[6] ) as $head ) {
 		echo '<th scope="col">' . esc_html( $head ) . '</th>';
 	}
 	echo '</tr></thead><tbody>';
@@ -87,27 +88,32 @@ function notifications( $forms, $d, $names, $batch ) {
 			}
 			start( 'edit', $params + array( 'field' => $k ) );
 			input( $k, 'value', $v );
-			finish( __( 'Preview edit', 'xenbel-notification-manager-for-gravity-forms' ) );
+			finish( __( 'Preview edit', 'xenbel-notification-manager-for-gravity-forms' ), true );
 		}
 		if ( isset( $d['links'][ $key ] ) && can_view_directory( $d ) ) {
 			start( 'unlink', $params + array( 'person' => $d['links'][ $key ] ) );
-			finish( __( 'Unlink and retain address', 'xenbel-notification-manager-for-gravity-forms' ) );
+			finish( __( 'Unlink and retain address', 'xenbel-notification-manager-for-gravity-forms' ), true );
 		} elseif ( 'email' === kind( $n ) && email( $n['to'] ?? '' ) && $d['people'] ) {
 			start( 'bind', $params );
 			choose( __( 'Recipient', 'xenbel-notification-manager-for-gravity-forms' ), 'person', array_map( fn( $r )=>$r['name'] . ' / ' . $r['slug'], $d['people'] ) );
-			finish( __( 'Preview link', 'xenbel-notification-manager-for-gravity-forms' ) );
+			finish( __( 'Preview link', 'xenbel-notification-manager-for-gravity-forms' ), true );
 		}
 		start( 'test', $params );
 		input( __( 'Test address', 'xenbel-notification-manager-for-gravity-forms' ), 'email', '', 'email' );
-		finish( __( 'Preview test', 'xenbel-notification-manager-for-gravity-forms' ) );
+		finish( __( 'Preview test', 'xenbel-notification-manager-for-gravity-forms' ), true );
 		echo '</details></td>';
-		foreach ( $row as $index => $cell ) {
-			if ( 3 === $index ) {
-				echo '<td><span class="xnm-state ' . esc_attr( active( $n ) ? 'xnm-enabled' : 'xnm-disabled' ) . '">' . esc_html( $cell ) . '</span></td>';
-			} else {
-				echo '<td>' . esc_html( $cell ) . '</td>';
+		echo '<td><strong>' . esc_html( $row[0] ) . '</strong><br><span class="xnm-state ' . esc_attr( active( $n ) ? 'xnm-enabled' : 'xnm-disabled' ) . '">' . esc_html( $row[3] ) . '</span></td>';
+		echo '<td><strong>' . esc_html( $row[1] ) . '</strong><div class="xnm-event">' . esc_html( $row[2] ) . '</div><span class="xnm-caption">' . esc_html( $headers[10] ) . '</span>' . esc_html( $row[10] ) . '</td>';
+		echo '<td><strong>' . esc_html( $row[4] ) . '</strong>';
+		foreach ( array( 5, 8, 9, 6, 7 ) as $index ) {
+			if ( 6 === $index ) {
+				echo '</td><td>';
+			}
+			if ( '' !== trim( $row[ $index ] ) ) {
+				echo '<span class="xnm-caption">' . esc_html( $headers[ $index ] ) . '</span>' . esc_html( $row[ $index ] );
 			}
 		}
+		echo '</td>';
 		echo '</tr>';
 	}
 	echo '</tbody></table></div><div class="xnm-pages">';
@@ -160,12 +166,12 @@ function recipients() {
 						'person' => $id,
 					)
 				);
-				finish( __( 'Unlink and retain address', 'xenbel-notification-manager-for-gravity-forms' ) );
+				finish( __( 'Unlink and retain address', 'xenbel-notification-manager-for-gravity-forms' ), true );
 				echo '</div>';
 			}
 			if ( ! $links ) {
 				start( 'delete', array( 'person' => $id ) );
-				finish( __( 'Delete unused recipient', 'xenbel-notification-manager-for-gravity-forms' ) );
+				finish( __( 'Delete unused recipient', 'xenbel-notification-manager-for-gravity-forms' ), true );
 			}
 		}
 		echo '</section>';
@@ -240,18 +246,36 @@ function screen() {
 	}
 	$d = directory();
 	if ( ! can_view_directory( $d ) ) {
-		$d['people'] = array(); }
-	echo '<div class="wrap xnm"><h1>' . esc_html( __( 'Notification Manager', 'xenbel-notification-manager-for-gravity-forms' ) ) . '</h1><nav class="xnm-tabs">';
-	foreach ( $tabs as $slug => $title ) {
-		echo '<a ' . ( $slug === $tab ? 'aria-current="page"' : '' ) . ' href="' . esc_url( url( $slug, array( 'batch' => $batch ) ) ) . '">' . esc_html( $title ) . '</a>';
+		$d['people'] = array();
 	}
-	echo '</nav>';
+	if ( ! isset( $tabs[ $tab ] ) ) {
+		$tab = 'dashboard';
+	}
+	$icons = array(
+		'dashboard'     => 'dashboard',
+		'notifications' => 'email-alt',
+		'recipients'    => 'groups',
+		'replace'       => 'search',
+		'health'        => 'heart',
+		'settings'      => 'admin-settings',
+	);
+	echo '<div class="wrap xnm gform-admin">';
+	// Let the host render its own unmodified masthead when available.
+	if ( is_callable( array( 'GFCommon', 'gf_header' ) ) ) {
+		\GFCommon::gf_header();
+	}
+	echo '<div class="gform-settings__wrapper xnm-layout"><nav class="gform-settings__navigation xnm-tabs" aria-label="' . esc_attr__( 'Notification Manager', 'xenbel-notification-manager-for-gravity-forms' ) . '">';
+	foreach ( $tabs as $slug => $title ) {
+		echo '<a ' . ( $slug === $tab ? 'class="active" aria-current="page"' : '' ) . ' href="' . esc_url( url( $slug, array( 'batch' => $batch ) ) ) . '"><span aria-hidden="true" class="icon dashicons dashicons-' . esc_attr( $icons[ $slug ] ) . '"></span><span>' . esc_html( $title ) . '</span></a>';
+	}
+	echo '</nav><div class="gform-settings__content xnm-main">';
+	echo '<div class="gform-settings-panel xnm-panel"><header class="gform-settings-panel__header"><h1 class="gform-settings-panel__title"><span>' . esc_html__( 'Notification Manager', 'xenbel-notification-manager-for-gravity-forms' ) . '</span> ' . esc_html( $tabs[ $tab ] ) . '</h1></header><div class="gform-settings-panel__content xnm-body">';
 	preview( state() );
 	$saved = get_option( 'xenbel_nm_undo' );
 	if ( $saved && $saved['until'] > time() ) {
 		start( 'undo' );
 		wp_nonce_field( 'xenbel_nm_restore_' . digest( $saved ), 'restore', false );
-		finish( __( 'Undo latest batch', 'xenbel-notification-manager-for-gravity-forms' ) );
+		finish( __( 'Undo latest batch', 'xenbel-notification-manager-for-gravity-forms' ), true );
 	}
 	if ( $pages > 1 ) {
 		echo '<p>' . esc_html( __( 'Counts, filters, scan and export cover this group of up to 50 forms.', 'xenbel-notification-manager-for-gravity-forms' ) ) . ' ';
@@ -365,5 +389,5 @@ function screen() {
 				}
 			}
 	}
-	echo '</div>';
+	echo '</div></div><p class="xnm-attribution">' . esc_html__( 'Xenbel Notification Manager is an independent add-on for Gravity Forms.', 'xenbel-notification-manager-for-gravity-forms' ) . '</p></div></div></div>';
 }

@@ -5,7 +5,7 @@ Reviewed on 2026-12-24 against the [Community Developer Guidelines](https://www.
 | Area | Evidence and disposition |
 | --- | --- |
 | Product name | The main header and both readmes use Xenbel Notification Manager for Gravity Forms. The independent name comes first and the dependency follows “for”. |
-| Brand and claims | No Gravity Forms logo, combined marks or claims of official status. The documentation identifies independent maintenance, the paid dependency and the limits of mail checks. Review any future listing images separately. |
+| Brand and claims | The installed host renders its unchanged settings header. No brand asset is bundled, combined with another logo or presented as the add-on’s own mark. The panel footer identifies independent development. The documentation identifies independent maintenance, the paid dependency and the limits of mail checks. Review any future listing images separately. |
 | Existing first-party integrations | The add-on manages local notification settings. It does not duplicate an integration with an external service. The directory retains discretion over redundancy, maintenance and security. |
 | Additional requirements | Declare WordPress 7.2+, PHP 8.4+ and Gravity Forms 3.1.0.3+ on the form. These are the tested minimums, stricter than the general Gravity Forms recommendations. |
 | Evaluation | Supply the named installable ZIP when requested. It is below the 40 MB upload limit. The add-on has no key. Do not include Gravity Forms itself or any site credentials. |
@@ -14,7 +14,9 @@ Reviewed on 2026-12-24 against the [Community Developer Guidelines](https://www.
 
 ## Interface and privacy
 
-Matching the admin interface is a design choice. The community rules do not require copying a stylesheet. The local admin.css uses scoped navigation, panel spacing, labeled controls and status text informed by the installed Gravity Forms 3.1.0.3 admin. It requests no remote assets. Inter is used when already available, with system font fallbacks. The primary button background is slightly darker for white text contrast.
+The interface follows the host's Import/Export layout. On the manager page, Gravity Forms supplies its own masthead through `GFCommon::gf_header()`. This preserves the original artwork, colors and spacing. No asset is copied from the [brand kit](https://www.lingoapp.com/70269/k/Gravity-Forms-Brand-Guidelines-RJ91Nz) or fetched from it at runtime. The host logo stays separate from the product name. The sidebar uses WordPress Dashicons. Matching the interface is a design choice and implies no certification.
+
+The manager uses the active dependency's registered admin, settings and button styles plus local responsive CSS. The primary background is slightly darker to improve white text contrast. The five table columns group related data while the CSV keeps separate columns.
 
 Under [WordPress.org guidelines 7, 10 and 11](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/), the two contextual links appear only in the plugin settings. They have no referral parameters or embedded customer data and suppress the browser referrer. There are no public credits, ads, automatic support requests or tracking. GitHub issues are public. Use the private reporting route in SECURITY.md for vulnerabilities.
 

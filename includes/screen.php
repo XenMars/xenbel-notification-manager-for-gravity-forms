@@ -55,8 +55,8 @@ function start( $op, $params = array() ) {
 		}
 	}
 }
-function finish( $label ) {
-	echo '<button class="button" type="submit">' . esc_html( $label ) . '</button></form>';
+function finish( $label, $secondary = false ) {
+	echo '<button class="gform-button ' . esc_attr( $secondary ? 'gform-button--secondary' : 'gform-button--primary' ) . '" type="submit">' . esc_html( $label ) . '</button></form>';
 }
 function input( $label, $name, $value = '', $type = 'text' ) {
 	echo '<label>' . esc_html( $label ) . ' <input type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" required></label> ';

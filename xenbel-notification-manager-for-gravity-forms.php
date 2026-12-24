@@ -64,7 +64,14 @@ add_action(
 			'admin_enqueue_scripts',
 			function ( $hook ) use ( $page ) {
 				if ( $hook === $page ) {
-					wp_enqueue_style( 'xnm-manager', plugins_url( 'admin.css', __FILE__ ), array(), VERSION . '-' . filemtime( __DIR__ . '/admin.css' ) );
+					// Reuse styles registered by the active dependency on this page only.
+					$styles = array();
+					foreach ( array( 'gform_admin', 'gform_admin_components', 'gform_settings' ) as $handle ) {
+						if ( wp_style_is( $handle, 'registered' ) ) {
+							$styles[] = $handle;
+						}
+					}
+					wp_enqueue_style( 'xnm-manager', plugins_url( 'admin.css', __FILE__ ), $styles, VERSION . '-' . filemtime( __DIR__ . '/admin.css' ) );
 				}
 			}
 		);
