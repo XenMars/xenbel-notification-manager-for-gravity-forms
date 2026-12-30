@@ -1,10 +1,10 @@
-=== Notification Manager for Gravity Forms ===
+=== Xenbel Notification Manager for Gravity Forms ===
 Contributors: xenbelyaeva
 Tags: notifications, gravity forms, email
-Requires at least: 6.5.15
+Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -53,10 +53,14 @@ The site accepted the message for transport. Delivery is unverified. Some custom
 
 == Upgrade Notice ==
 
+= 1.0.1 =
+
 = 1.0.0 =
 Initial release. Install and activate Gravity Forms 3.0.2.6 or later before using Notification Manager.
 
 == Changelog ==
+
+= 1.0.1 =
 
 = 1.0.0 =
 * Initial notification overview, recipient directory, health checks, preview, replacement and undo.

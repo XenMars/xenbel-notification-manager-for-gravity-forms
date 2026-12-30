@@ -7,7 +7,7 @@ import zipfile
 import datetime
 
 root = pathlib.Path(__file__).resolve().parents[1]
-slug = 'notification-manager-for-gravity-forms'
+slug = 'xenbel-notification-manager'
 version = (root / 'VERSION').read_text().strip()
 target = sys.argv[1] if len(sys.argv) == 2 else version
 def semver(text):
@@ -21,6 +21,10 @@ for key in ('Requires PHP', 'Requires at least'):
     header = re.search(r'^ \* ' + key + r': (.+)$', (root / main).read_text(), re.M)
     if not header or key + ': ' + header.group(1) not in (root / 'readme.txt').read_text().splitlines():
         raise SystemExit('Inconsistent ' + key)
+if not re.fullmatch(r'\d+\.\d+', re.search(r'^ \* Requires at least: (.+)$', (root / main).read_text(), re.M).group(1)):
+    raise SystemExit('Use a WordPress major version such as 6.5')
+if ' * Text Domain: ' + slug not in (root / main).read_text().splitlines():
+    raise SystemExit('Text domain must match the plugin directory')
 changes = {}
 for name, markers in {
         main: [' * Version: {}\n', "const VERSION = '{}';"],

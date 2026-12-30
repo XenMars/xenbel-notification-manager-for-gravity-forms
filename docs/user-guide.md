@@ -4,7 +4,7 @@ Work on a staging copy with synthetic forms, an independent backup and a local m
 
 ## Switching preview builds
 
-The plugin folder changed from `xenbel-notification-manager-for-gravity-forms` to `notification-manager-for-gravity-forms`. WordPress treats these as separate plugins. Back up the database, finish any Undo and turn off uninstall cleanup in the old build. Deactivate and remove that build before installing the new ZIP. The directory, links and settings share the original option keys. Deactivation clears the temporary undo snapshot. If both builds are active, the new one pauses. Leave cleanup disabled until the old files are gone.
+The plugin folder changed from either `notification-manager-for-gravity-forms` or `xenbel-notification-manager-for-gravity-forms` to `xenbel-notification-manager`. WordPress treats these as separate plugins. Back up the database, finish any Undo and turn off uninstall cleanup in the old build. Deactivate and remove that build before installing the new ZIP. The directory, links and settings share the original option keys. Deactivation clears the temporary undo snapshot. If both builds are active, the new one pauses. Leave cleanup disabled until the old files are gone.
 
 ## Dashboard
 

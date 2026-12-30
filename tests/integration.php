@@ -5,7 +5,7 @@ if ( ! defined('WP_CLI') || 'local' !== wp_get_environment_type() || getenv('XEN
 	throw new RuntimeException('Disposable site required');
 }
 foreach (array('model','actions','screen','views') as $file) {
-	require_once WP_PLUGIN_DIR.'/notification-manager-for-gravity-forms/includes/'.$file.'.php';
+	require_once WP_PLUGIN_DIR.'/xenbel-notification-manager/includes/'.$file.'.php';
 }
 function xenbel_assert($ok,$label) {
 	if (!$ok) throw new RuntimeException($label);

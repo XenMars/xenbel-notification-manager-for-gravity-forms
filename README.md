@@ -1,4 +1,4 @@
-# Notification Manager for Gravity Forms
+# Xenbel Notification Manager for Gravity Forms
 
 Independent WordPress add-on. **Gravity Forms is a separate commercial dependency.** This add-on is free, requires no account and is unaffiliated with the makers of Gravity Forms.
 
@@ -6,7 +6,7 @@ Suppose several departments use the same support inbox. Link the relevant static
 
 ## Install
 
-Candidate 1.0.0 is under review by its maintainer. Requires WordPress 6.5.15+, PHP 8.1+ and Gravity Forms 3.0.2.6+. Use maintained versions and test on a disposable site first. See the [tested combinations](docs/development.md).
+Candidate 1.0.1 is prepared for directory re-review. Requires WordPress 6.5+, PHP 8.1+ and Gravity Forms 3.0.2.6+. Use maintained versions and test on a disposable site first. See the [tested combinations](docs/development.md).
 
 **Moving from the Xenbel preview?** Follow the [migration steps](docs/user-guide.md#switching-preview-builds) before removing the old plugin.
 

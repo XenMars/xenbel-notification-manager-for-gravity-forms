@@ -64,7 +64,7 @@ jobs:
           wp core install --url=http://localhost --title=Lab --admin_user=reviewer --admin_email=lab@example.test --admin_password="$(openssl rand -hex 24)" --skip-email
           wp plugin install plugin-check --version=2.2.0 --activate
           wp plugin install "$GITHUB_WORKSPACE"/dist/*.zip --activate
-          slug=notification-manager-for-gravity-forms
+          slug=xenbel-notification-manager
           wp plugin check "$slug"
           wp plugin check "$slug" --require=wp-content/plugins/plugin-check/cli.php
           wp plugin deactivate "$slug"

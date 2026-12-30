@@ -4,6 +4,13 @@ This project follows Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
+### Changed
+
+- Adopted the Xenbel name and slug. Updated admin links, style identifiers and translation domain.
+- Scoped compatibility messages to the plugin row and corrected the WordPress 6.5 requirement.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

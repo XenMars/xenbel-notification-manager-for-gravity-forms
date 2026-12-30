@@ -1,6 +1,6 @@
 # Directory review record
 
-Reviewed on 2026-12-24. This is developer evidence. Only the directory team can approve a submission. No directory submission or SVN publication has been made.
+Submitted 1.0.0 on 2026-12-24. Prepared 1.0.1 for the existing review on 2026-12-30. Directory approval and the requested slug are pending.
 
 ## Official material
 
@@ -23,15 +23,15 @@ Reviewed on 2026-12-24. This is developer evidence. Only the directory team can 
 
 | Review area | Evidence and remaining work |
 | --- | --- |
-| Ownership, name, URL and trademark (guidelines 1, 4, 17) | Original independent add-on. Exact-name public search, directory slug and authenticated GitHub search found no matching product. Author site responded over HTTPS. The installed Gravity Forms plugin renders its own settings header. There is no bundled logo or claim of endorsement. The author confirmed [xenbelyaeva](https://profiles.wordpress.org/xenbelyaeva/) and the public profile matches the plugin author. The final slug awaits directory confirmation. |
+| Ownership, name, URL and trademark (guidelines 1, 4, 17) | Original independent add-on. The revised name starts with Xenbel. Public directory lookup returned no plugin for the proposed slug. Author site responded over HTTPS. The installed Gravity Forms plugin renders its own settings header. There is no bundled logo or claim of endorsement. The author confirmed [xenbelyaeva](https://profiles.wordpress.org/xenbelyaeva/) and the public profile matches the plugin author. The final slug awaits directory confirmation. |
 | Licensing, responsibility and readable code (1–4) | LICENSE and PHP header, original PHP and CSS. No binary assets, dependencies or proprietary sources in the ZIP. Track dependency compatibility and reports via SECURITY.md. |
 | Functional free product, services, privacy and code origin (5–8) | No trial, premium code, remote scripts, automatic updates, remote assets, tracking or external account. Commercial Gravity Forms is installed separately. Test mail is explicit. Confirm eligibility of the commercial dependency with reviewers. See user guide for stored data and deletion. |
-| Administration, attribution, spam, links and dashboard (9–12) | One scoped submenu and dependency notice on Plugins. No frontend credits, ads, modification of public forms, unsolicited contacts or review prompts. |
+| Administration, attribution, spam, links and dashboard (9–12) | One scoped submenu. Compatibility guidance appears only in the plugin’s own metadata row. The dashboard alert stays inside the manager. No frontend credits, ads, modification of public forms, unsolicited contacts or review prompts. |
 | Libraries, packaging and release discipline (13–16) | Uses WordPress APIs and local CSS. No bundled libraries, generated code or keyword stuffing. Build allowlist in scripts/package.py. SVN access, limited release commits and numeric tags apply only after approval. |
 | Directory administration (18 and FAQ) | Monitor the verified account mailbox, answer reviewers, fix issues promptly and follow directory decisions. Check availability again before submission. |
 | Input, authorization and output | includes/screen.php verifies capability, operation nonce and signed preview. includes/model.php enforces object access. includes/actions.php uses allowlisted destinations, read-back and undo. No direct database queries, public endpoints or entry access. See tests/integration.php. |
-| Internationalization and prefix | Literal matching text domain. Namespaced PHP, xenbel_nm_ options and filter, xnm-manager page and stylesheet. Header, directory and main file use the same proposed slug. See releasing.md for reassignment. |
-| Readme and headers | Numeric candidate 1.0.0, matching changelog and dependencies. No Requires Plugins header for the non-directory dependency. Minimums are a conservative engineering choice. |
+| Internationalization and prefix | Literal matching text domain. Namespaced PHP, xenbel_nm_ options and filter, xenbel-notification-manager page and stylesheet. Header, directory and main file use the same proposed slug. See releasing.md for reassignment. |
+| Readme and headers | Numeric candidate 1.0.1, matching changelog and dependencies. No Requires Plugins header for the non-directory dependency. Minimums are a conservative engineering choice. |
 
 ## Executed checks
 
@@ -46,7 +46,11 @@ The [support matrix](development.md) lists actual environments. Local WP_DEBUG e
 - The official online validator accepted the Contributors and Screenshots sections of the public readme. Only the optional donation link note remains. The readme includes an initial Upgrade Notice.
 - Archive inventory under one slug directory (nine files) includes the main PHP, uninstall.php, admin.css, LICENSE, readme.txt and includes/{model,actions,screen,views}.php. No archives, dev files, dotfiles or listing images. Run the documented checksum check against the local sidecar.
 
-## Candidate audit after the slug change
+## December 30 follow-up
+
+The proposed slug is `xenbel-notification-manager`. The main file, translation domain, archive directory, page, style handle, navigation and filter forms use the new identifier. The PHP namespace and existing prefixed storage keys remain stable. Headers and runtime now accept WordPress 6.5. Verified both Plugin Check modes, the readme validator, all six admin views and missing-dependency behavior. Switched from 1.0.0 on WordPress 7.2 with unchanged form, recipient and settings data. The previous build cannot be installed on base 6.5 because it required 6.5.15.
+
+## Previous preview audit
 
 The legacy basename guard prevents duplicate loading and protects shared settings when uninstalling the new build while the old one is active. Compared forms, settings and recipient data before and after switching builds on disposable sites. Follow the [migration instructions](user-guide.md#switching-preview-builds) to avoid the old cleanup routine. Tested the dashboard and simulated an outdated dependency on each local combination. Also tested a missing dependency. The Plugins warning remained scoped to that screen.
 
@@ -58,7 +62,7 @@ The listing uses maintainer-supplied icons and AI-generated banner artwork at bo
 
 Confirm access to the WordPress.org contact mailbox. Review name and notices, repeat checks after any edits and confirm release evidence. Check third-party permissions and mail integrations on any target site. Versions below the listed minimums, full assistive technology testing, multisite, a previous stable upgrade and delivery to an external mailbox are outside the verified matrix. No production testing. The protected release requires the tested SHA and repository owner review.
 
-After separate authorization sign into the submission page, upload the reviewed installable ZIP, disclose the separate Gravity Forms dependency and explain the isolated test workflow. Keep the contact mailbox monitored. Wait for approval and the assigned slug before following the separate SVN procedure.
+Upload the updated ZIP to the existing submission and explicitly request the new slug in the original review thread. Keep the contact mailbox monitored. Wait for approval and the assigned slug before following the separate SVN procedure.
 
 ## Admin interface update
 
